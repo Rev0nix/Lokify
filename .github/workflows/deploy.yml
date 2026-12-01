@@ -1,4 +1,4 @@
-name: Deploy and Release Lokify
+name: Build and Release Lokify Android APK
 
 on:
   push:
@@ -7,79 +7,20 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-and-release
+  group: android-release
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    name: Build & Deploy Web to GitHub Pages
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build Web Application
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
-          VITE_GOOGLE_MAPS_MAP_ID: ${{ secrets.VITE_GOOGLE_MAPS_MAP_ID || '016089-E20F62-171E41' }}
-
-      - name: Deploy to gh-pages branch (backup)
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          force_orphan: true
-          user_name: 'github-actions[bot]'
-          user_email: 'github-actions[bot]@users.noreply.github.com'
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: './dist'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-
   build-and-release-apk:
-    name: Build Android APK & Publish GitHub Release
+    name: Build Pure Native Android APK & Publish GitHub Release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -90,25 +31,16 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Install Node dependencies
-        run: npm install
-
-      - name: Build Web Bundle
-        run: npm run build
+      - name: Run Unit Tests & Build Release APK
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
-          VITE_GOOGLE_MAPS_MAP_ID: ${{ secrets.VITE_GOOGLE_MAPS_MAP_ID || '016089-E20F62-171E41' }}
-
-      - name: Sync Capacitor Android Project
-        run: npx cap sync android
-
-      - name: Build Android Release APK
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
           cd ..
           cp android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/Lokify.apk
 
@@ -121,29 +53,23 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.5.2' }}
-          name: "Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.5.2' }} – Direct Satellite Map View by Default"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}
+          name: "Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }} – Native Android Edition"
           make_latest: true
           body: |
-            ## 📱 Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.5.2' }} – Direct Satellite Map View by Default
+            ## 📱 Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }} – Pure Native Android
 
-            Official Android Mobile release of **Lokify**, the pure mobile municipal grievance redressal and spatial tracking platform.
+            Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
-            ### 🚀 Updates in v1.5.2:
-            * **Direct Satellite Map View:** Map page and GIS views now open directly in high-resolution aerial satellite view with street & place label overlays.
-            * **Direct Native Package Installer:** Fixed in-app APK installer with external files directory storage, `ClipData` URI grants, and multi-OEM installer support (Google, Samsung, Xiaomi, ColorOS).
-            * **Dynamic Settings Versioning:** Pinned settings screen and about dialog to dynamic package inspection (`getAppVersion()`), resolving stale version display.
-            * **Official Google Account Chooser:** Seamless 1-tap sign-in with Google's official account selector dialog on Web (`select_account`) and native Android system account picker (`AccountManager.newChooseAccountIntent`).
-            * **Official Lokify.apk:** Signed release package with seamless in-app updater and installer support.
+            ### ✨ Highlights in v2.0.0:
+            * **Pure Native Kotlin + Jetpack Compose (Material 3):** Rebuilt natively for Android with zero WebView overhead.
+            * **Modern Light Civic UI:** Crisp `#F8FAFC` surfaces, white cards, Indigo (`#4F46E5`) & Emerald (`#10B981`) accents.
+            * **New Cover & App Icons:** Updated isometric smart-city cover illustration, launcher icons, and splash screens.
+            * **Improved Google Sign-In:** One-Tap quick continue card, Google Account Chooser bottom sheet, and native Android account discovery.
 
-            ---
-
-            ### 📲 Mobile App Download:
-            Download the official signed Android release APK below:
-            - **[Lokify.apk](https://github.com/Rev0nix/civic-tracker/releases/download/${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.5.2' }}/Lokify.apk)**
-            - **[app-release.apk](https://github.com/Rev0nix/civic-tracker/releases/download/${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.5.2' }}/app-release.apk)**
-
-            🌐 **Mobile Web App:** [https://rev0nix.github.io/civic-tracker](https://rev0nix.github.io/civic-tracker)
+            ### 📲 Download Android APK:
+            - **[Lokify.apk](https://github.com/Rev0nix/civic-tracker/releases/download/${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}/Lokify.apk)**
+            - **[app-release.apk](https://github.com/Rev0nix/civic-tracker/releases/download/${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}/app-release.apk)**
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
             android/app/build/outputs/apk/release/app-release.apk
