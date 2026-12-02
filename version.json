@@ -1,14 +1,14 @@
 {
-  "version": "2.1.1",
-  "versionCode": 20101,
-  "releaseName": "Lokify v2.1.1 – Ocean Blue Sign In Redesign",
+  "version": "2.1.2",
+  "versionCode": 20102,
+  "releaseName": "Lokify v2.1.2 – Ocean Blue Logo & Bengaluru Splash",
   "releaseDate": "2026-12-02",
-  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.1/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.2/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Minimal Ocean Blue Sign In Screen: Clean centered card layout in Light Mode & Deep Navy Dark Mode.",
-    "Added full Username/Password sign-in, inline Create an Account registration, and Forgot Password recovery flows.",
-    "Preserved Google OAuth Sign-In with multi-account chooser bottom sheet and native system Google account selector."
+    "New Ocean Blue App Launcher Icon: Rounded-square gradient emblem with cyan city skyline, curved road, and glowing white location pin.",
+    "Redesigned Bengaluru Splash Screen: Ocean Blue atmospheric gradient, centered Lokify logo, 'Report • Track • Improve' tagline, Vidhana Soudha skyline backdrop, and 'Building a Better Bengaluru...' loader.",
+    "Unified Ocean Blue logo across launcher icon, system launch screen, splash screen, Sign In, and app header."
   ],
   "forceUpdate": false
 }

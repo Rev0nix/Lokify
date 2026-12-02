@@ -8,9 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -64,10 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -75,7 +70,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rev0nix.civictrack.data.SessionPrefs
@@ -87,6 +81,7 @@ import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.GoogleAccountChooserBottomSheet
 import com.rev0nix.civictrack.ui.components.GoogleGLogo
+import com.rev0nix.civictrack.ui.components.LokifyLogo
 import kotlinx.coroutines.launch
 
 private enum class AuthScreenMode {
@@ -493,11 +488,9 @@ fun AuthScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.padding(bottom = 24.dp)
             ) {
-                LokifyOceanLogo(
+                LokifyLogo(
                     size = 38.dp,
-                    cornerRadius = 11.dp,
-                    primary = palette.oceanBlue,
-                    secondary = palette.oceanBluePressed
+                    cornerRadius = 11.dp
                 )
                 Text(
                     text = "Lokify",
@@ -1163,42 +1156,6 @@ private fun AuthStatusBanner(
                 color = if (isError) palette.errorText else palette.successText,
                 lineHeight = 16.sp
             )
-        }
-    }
-}
-
-@Composable
-private fun LokifyOceanLogo(
-    size: Dp,
-    cornerRadius: Dp,
-    primary: Color,
-    secondary: Color
-) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(RoundedCornerShape(cornerRadius))
-            .background(Brush.linearGradient(listOf(primary, secondary)))
-            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(cornerRadius)),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(size * 0.72f)) {
-            val w = this.size.width
-            val h = this.size.height
-            val cx = w / 2f
-            val cy = h * 0.42f
-            val r = w * 0.28f
-
-            val pinPath = Path().apply {
-                moveTo(cx, cy - r)
-                cubicTo(cx + r * 0.85f, cy - r, cx + r, cy - r * 0.2f, cx + r, cy + r * 0.1f)
-                cubicTo(cx + r, cy + r * 0.7f, cx + r * 0.25f, cy + r * 1.4f, cx, cy + r * 1.65f)
-                cubicTo(cx - r * 0.25f, cy + r * 1.4f, cx - r, cy + r * 0.7f, cx - r, cy + r * 0.1f)
-                cubicTo(cx - r, cy - r * 0.2f, cx - r * 0.85f, cy - r, cx, cy - r)
-                close()
-            }
-            drawPath(pinPath, color = Color.White)
-            drawCircle(color = primary, radius = w * 0.11f, center = Offset(cx, cy))
         }
     }
 }

@@ -69,9 +69,9 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Minimal Ocean Blue Sign In Redesign:** Centered Light & Deep Navy Dark Mode login card with Ocean Blue accents and Google OAuth button.
-            * **Complete Auth Flows:** Username/password sign-in validation, inline account registration, and password recovery alongside multi-account Google OAuth selection.
-            * **Consistent Civic Experience:** Preserves all existing Feed, Map, Report Issue, Lok AI, Settings & Dark Mode features.
+            * **Ocean Blue App Launcher Icon:** Updated Android adaptive and legacy launcher icons with the cyan skyline, curved map road, and white location pin emblem.
+            * **Bengaluru Splash Screen:** Full-screen Ocean Blue gradient splash with centered Lokify emblem, *Report • Track • Improve* tagline, Vidhana Soudha architectural backdrop, and *Building a Better Bengaluru...* loading indicator.
+            * **Consistent Brand Identity:** Unified the Ocean Blue Lokify logo across the launcher, splash screen, Sign In, and header.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

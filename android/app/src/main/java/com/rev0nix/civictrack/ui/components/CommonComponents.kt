@@ -2,6 +2,7 @@ package com.rev0nix.civictrack.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,12 +72,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.rev0nix.civictrack.R
 import com.rev0nix.civictrack.model.GoogleAccountItem
 import com.rev0nix.civictrack.model.LocationUiState
 import com.rev0nix.civictrack.model.buildAvatarUrl
@@ -91,62 +94,16 @@ fun LokifyLogo(
     cornerRadius: Dp = 14.dp,
     modifier: Modifier = Modifier
 ) {
-    val colors = LokifyTheme.colors
-    Box(
+    Image(
+        painter = painterResource(R.drawable.lokify_logo),
+        contentDescription = "Lokify Logo",
+        contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
-            .shadow(4.dp, RoundedCornerShape(cornerRadius), ambientColor = colors.primary)
+            .shadow(4.dp, RoundedCornerShape(cornerRadius), ambientColor = Color(0xFF0284C7))
             .clip(RoundedCornerShape(cornerRadius))
-            .background(
-                Brush.linearGradient(
-                    listOf(Color(0xFF7569ED), Color(0xFF5146D8), Color(0xFF3E34B5))
-                )
-            )
-            .border(1.dp, Color(0x66A59EFF), RoundedCornerShape(cornerRadius)),
-        contentAlignment = Alignment.Center
-    ) {
-        Canvas(modifier = Modifier.size(size * 0.78f)) {
-            val w = this.size.width
-            val h = this.size.height
-            val cx = w / 2f
-            val cy = h * 0.43f
-
-            drawCircle(
-                color = Color(0x55D5D9FF),
-                radius = w * 0.34f,
-                center = Offset(cx, cy),
-                style = Stroke(width = w * 0.025f)
-            )
-            drawCircle(
-                color = Color(0x88EEF0FF),
-                radius = w * 0.25f,
-                center = Offset(cx, cy),
-                style = Stroke(width = w * 0.02f)
-            )
-
-            val pinPath = Path().apply {
-                val r = w * 0.23f
-                moveTo(cx, cy - r)
-                cubicTo(cx + r * 0.85f, cy - r, cx + r, cy - r * 0.2f, cx + r, cy + r * 0.1f)
-                cubicTo(cx + r, cy + r * 0.7f, cx + r * 0.25f, cy + r * 1.4f, cx, cy + r * 1.68f)
-                cubicTo(cx - r * 0.25f, cy + r * 1.4f, cx - r, cy + r * 0.7f, cx - r, cy + r * 0.1f)
-                cubicTo(cx - r, cy - r * 0.2f, cx - r * 0.85f, cy - r, cx, cy - r)
-                close()
-            }
-            drawPath(pinPath, color = Color.White)
-
-            drawCircle(color = Color(0xFF312E81), radius = w * 0.11f, center = Offset(cx, cy))
-            drawCircle(color = Color(0xFF20B486), radius = w * 0.058f, center = Offset(cx, cy))
-            drawCircle(color = Color.White, radius = w * 0.022f, center = Offset(cx, cy))
-
-            drawOval(
-                color = Color(0xDD20B486),
-                topLeft = Offset(cx - w * 0.16f, h * 0.85f),
-                size = Size(w * 0.32f, h * 0.075f),
-                style = Stroke(width = w * 0.025f)
-            )
-        }
-    }
+            .border(1.dp, Color(0x447DD3FC), RoundedCornerShape(cornerRadius))
+    )
 }
 
 @Composable
