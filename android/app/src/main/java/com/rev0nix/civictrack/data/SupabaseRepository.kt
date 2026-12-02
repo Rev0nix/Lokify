@@ -7,6 +7,9 @@ import android.net.Uri
 import android.util.Log
 import com.rev0nix.civictrack.BuildConfig
 import com.rev0nix.civictrack.model.CivicIssue
+import com.rev0nix.civictrack.model.CivicUser
+import com.rev0nix.civictrack.model.buildAvatarUrl
+import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.model.mapToDbCategoryId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -237,6 +240,142 @@ class SupabaseRepository {
             client.newCall(req).execute().close()
         } catch (e: Exception) {
             Log.w(TAG, "EmailJS send skipped: ${e.message}")
+        }
+    }
+
+    suspend fun signInWithEmailPassword(email: String, password: String): Result<CivicUser> = withContext(Dispatchers.IO) {
+        if (!isConfigured) return@withContext Result.failure(Exception("Backend not configured"))
+        try {
+            val payload = JSONObject().apply {
+                put("email", email.trim().lowercase())
+                put("password", password)
+            }.toString()
+            val req = Request.Builder()
+                .url("$baseUrl/auth/v1/token?grant_type=password")
+                .addSupabaseHeaders()
+                .post(payload.toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(req).execute().use { res ->
+                val raw = res.body?.string().orEmpty()
+                if (!res.isSuccessful) {
+                    val errObj = runCatching { JSONObject(raw) }.getOrNull()
+                    val msg = errObj?.optString("error_description")?.takeIf { it.isNotBlank() }
+                        ?: errObj?.optString("msg")?.takeIf { it.isNotBlank() }
+                        ?: "Invalid login credentials."
+                    return@withContext Result.failure(Exception(msg))
+                }
+                val json = JSONObject(raw)
+                val userObj = json.optJSONObject("user")
+                val userEmail = userObj?.optString("email")?.takeIf { it.isNotBlank() } ?: email.trim().lowercase()
+                val meta = userObj?.optJSONObject("user_metadata")
+                val displayName = meta?.optString("full_name")?.takeIf { it.isNotBlank() }
+                    ?: meta?.optString("username")?.takeIf { it.isNotBlank() }
+                    ?: formatDisplayNameFromEmail(userEmail)
+                val role = if (
+                    userEmail.contains("officer", ignoreCase = true) ||
+                    userEmail.contains("admin", ignoreCase = true) ||
+                    userEmail.endsWith(".gov", ignoreCase = true)
+                ) "admin" else "citizen"
+                val ts = System.currentTimeMillis()
+                Result.success(
+                    CivicUser(
+                        id = userObj?.optString("id")?.takeIf { it.isNotBlank() } ?: "usr_$ts",
+                        name = displayName,
+                        email = userEmail,
+                        role = role,
+                        authProvider = if (role == "admin") "officer" else "email",
+                        avatarUrl = buildAvatarUrl(displayName),
+                        token = json.optString("access_token").ifBlank { "session_$ts" },
+                        loginTime = ts.toString()
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun signUpWithEmailPassword(
+        email: String,
+        password: String,
+        fullName: String,
+        username: String
+    ): Result<CivicUser?> = withContext(Dispatchers.IO) {
+        if (!isConfigured) return@withContext Result.failure(Exception("Backend not configured"))
+        try {
+            val payload = JSONObject().apply {
+                put("email", email.trim().lowercase())
+                put("password", password)
+                put(
+                    "data",
+                    JSONObject().apply {
+                        put("full_name", fullName.trim().ifBlank { username.trim() })
+                        put("username", username.trim())
+                    }
+                )
+            }.toString()
+            val req = Request.Builder()
+                .url("$baseUrl/auth/v1/signup")
+                .addSupabaseHeaders()
+                .post(payload.toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(req).execute().use { res ->
+                val raw = res.body?.string().orEmpty()
+                if (!res.isSuccessful) {
+                    val errObj = runCatching { JSONObject(raw) }.getOrNull()
+                    val msg = errObj?.optString("msg")?.takeIf { it.isNotBlank() }
+                        ?: errObj?.optString("error_description")?.takeIf { it.isNotBlank() }
+                        ?: "Sign up returned HTTP ${res.code}"
+                    return@withContext Result.failure(Exception(msg))
+                }
+                val json = JSONObject(raw)
+                val token = json.optString("access_token")
+                if (token.isNotBlank()) {
+                    val userObj = json.optJSONObject("user")
+                    val resolvedEmail = userObj?.optString("email")?.takeIf { it.isNotBlank() } ?: email.trim().lowercase()
+                    val ts = System.currentTimeMillis()
+                    Result.success(
+                        CivicUser(
+                            id = userObj?.optString("id")?.takeIf { it.isNotBlank() } ?: "usr_$ts",
+                            name = fullName.trim().ifBlank { username.trim() },
+                            email = resolvedEmail,
+                            role = "citizen",
+                            authProvider = "email",
+                            avatarUrl = buildAvatarUrl(fullName.trim().ifBlank { username.trim() }),
+                            token = token,
+                            loginTime = ts.toString()
+                        )
+                    )
+                } else {
+                    Result.success(null)
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun sendPasswordResetEmail(email: String): Result<Unit> = withContext(Dispatchers.IO) {
+        if (!isConfigured) return@withContext Result.failure(Exception("Backend not configured"))
+        try {
+            val payload = JSONObject().put("email", email.trim().lowercase()).toString()
+            val req = Request.Builder()
+                .url("$baseUrl/auth/v1/recover")
+                .addSupabaseHeaders()
+                .post(payload.toRequestBody("application/json".toMediaType()))
+                .build()
+            client.newCall(req).execute().use { res ->
+                if (res.isSuccessful) Result.success(Unit)
+                else {
+                    val raw = res.body?.string().orEmpty()
+                    val errObj = runCatching { JSONObject(raw) }.getOrNull()
+                    val msg = errObj?.optString("msg")?.takeIf { it.isNotBlank() }
+                        ?: "Password recovery request failed (${res.code})"
+                    Result.failure(Exception(msg))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

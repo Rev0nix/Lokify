@@ -69,11 +69,9 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Complete Violet/Lavender UI/UX Redesign:** Updated Community Feed, Spatial Map, Report Issue, Lok AI, and Settings & Profile screens.
-            * **Light & Dark Theme Support:** Persisted theme selector in Profile Settings applied across all screens, sheets, and system bars.
-            * **Consistent Typography:** Bundled `Inter` font family to prevent system cursive font overrides and refined responsive spacing.
-            * **Upgraded Map Layers:** Separate Satellite imagery, Hybrid (Satellite + road labels), Standard street map, and Terrain layers with OSMDroid lifecycle caching.
-            * **Live-Grounded Lok AI:** Responses backed by live issue counts and active locality state.
+            * **Minimal Ocean Blue Sign In Redesign:** Centered Light & Deep Navy Dark Mode login card with Ocean Blue accents and Google OAuth button.
+            * **Complete Auth Flows:** Username/password sign-in validation, inline account registration, and password recovery alongside multi-account Google OAuth selection.
+            * **Consistent Civic Experience:** Preserves all existing Feed, Map, Report Issue, Lok AI, Settings & Dark Mode features.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

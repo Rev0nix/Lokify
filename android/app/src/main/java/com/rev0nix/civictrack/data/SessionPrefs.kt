@@ -11,7 +11,18 @@ import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.model.stableAccountHashId
 import org.json.JSONArray
 import org.json.JSONObject
+import java.security.MessageDigest
 import java.util.UUID
+
+data class StoredAuthAccount(
+    val id: String,
+    val username: String,
+    val email: String,
+    val fullName: String,
+    val role: String,
+    val salt: String,
+    val passwordHash: String
+)
 
 class SessionPrefs(context: Context) {
     private val prefs: SharedPreferences =
@@ -196,5 +207,160 @@ class SessionPrefs(context: Context) {
             )
         }
         prefs.edit().putString("alerts", arr.toString()).apply()
+    }
+
+    private fun hashPassword(password: String, salt: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest("$salt:$password".toByteArray(Charsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun getStoredAccounts(): List<StoredAuthAccount> {
+        val raw = prefs.getString("registered_accounts", null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val username = obj.optString("username")
+                    val email = obj.optString("email")
+                    if (username.isNotBlank() || email.isNotBlank()) {
+                        add(
+                            StoredAuthAccount(
+                                id = obj.optString("id"),
+                                username = username,
+                                email = email,
+                                fullName = obj.optString("fullName"),
+                                role = obj.optString("role", "citizen"),
+                                salt = obj.optString("salt"),
+                                passwordHash = obj.optString("passwordHash")
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun saveStoredAccounts(accounts: List<StoredAuthAccount>) {
+        val arr = JSONArray()
+        for (acc in accounts) {
+            arr.put(
+                JSONObject().apply {
+                    put("id", acc.id)
+                    put("username", acc.username)
+                    put("email", acc.email)
+                    put("fullName", acc.fullName)
+                    put("role", acc.role)
+                    put("salt", acc.salt)
+                    put("passwordHash", acc.passwordHash)
+                }
+            )
+        }
+        prefs.edit().putString("registered_accounts", arr.toString()).apply()
+    }
+
+    fun findLocalAccount(identifier: String): StoredAuthAccount? {
+        val clean = identifier.trim()
+        if (clean.isBlank()) return null
+        return getStoredAccounts().firstOrNull { acc ->
+            acc.username.equals(clean, ignoreCase = true) ||
+                acc.email.equals(clean, ignoreCase = true)
+        }
+    }
+
+    fun registerLocalAccount(
+        username: String,
+        email: String,
+        fullName: String,
+        password: String
+    ): Result<CivicUser> {
+        val cleanUser = username.trim()
+        val cleanEmail = email.trim().lowercase()
+        val existing = getStoredAccounts()
+        if (existing.any { it.username.equals(cleanUser, ignoreCase = true) }) {
+            return Result.failure(Exception("This username is already taken."))
+        }
+        if (existing.any { it.email.equals(cleanEmail, ignoreCase = true) }) {
+            return Result.failure(Exception("An account with this email already exists."))
+        }
+
+        val salt = UUID.randomUUID().toString().replace("-", "").take(16)
+        val ts = System.currentTimeMillis()
+        val resolvedName = fullName.trim().ifBlank { cleanUser }
+        val role = if (
+            cleanEmail.contains("officer", ignoreCase = true) ||
+            cleanEmail.contains("admin", ignoreCase = true) ||
+            cleanEmail.endsWith(".gov", ignoreCase = true)
+        ) "admin" else "citizen"
+
+        val record = StoredAuthAccount(
+            id = "usr_${stableAccountHashId(cleanEmail.ifBlank { cleanUser })}",
+            username = cleanUser,
+            email = cleanEmail,
+            fullName = resolvedName,
+            role = role,
+            salt = salt,
+            passwordHash = hashPassword(password, salt)
+        )
+        saveStoredAccounts(existing + record)
+
+        return Result.success(
+            CivicUser(
+                id = record.id,
+                name = record.fullName,
+                email = record.email,
+                role = record.role,
+                authProvider = if (record.role == "admin") "officer" else "email",
+                avatarUrl = buildAvatarUrl(record.fullName),
+                token = "session_$ts",
+                loginTime = ts.toString()
+            )
+        )
+    }
+
+    fun verifyLocalAccount(identifier: String, password: String): Result<CivicUser> {
+        val acc = findLocalAccount(identifier)
+            ?: return Result.failure(Exception("Account not found."))
+        val expectedHash = hashPassword(password, acc.salt)
+        if (expectedHash != acc.passwordHash) {
+            return Result.failure(Exception("Incorrect password. Please try again or reset via Forgot Password?"))
+        }
+        val ts = System.currentTimeMillis()
+        return Result.success(
+            CivicUser(
+                id = acc.id,
+                name = acc.fullName.ifBlank { acc.username },
+                email = acc.email,
+                role = acc.role,
+                authProvider = if (acc.role == "admin") "officer" else "email",
+                avatarUrl = buildAvatarUrl(acc.fullName.ifBlank { acc.username }),
+                token = "session_$ts",
+                loginTime = ts.toString()
+            )
+        )
+    }
+
+    fun updateLocalPassword(identifier: String, newPassword: String): Result<String> {
+        val clean = identifier.trim()
+        val accounts = getStoredAccounts()
+        val idx = accounts.indexOfFirst {
+            it.username.equals(clean, ignoreCase = true) ||
+                it.email.equals(clean, ignoreCase = true)
+        }
+        if (idx < 0) {
+            return Result.failure(Exception("No registered account found for \"$clean\"."))
+        }
+        val target = accounts[idx]
+        val newSalt = UUID.randomUUID().toString().replace("-", "").take(16)
+        val updated = target.copy(
+            salt = newSalt,
+            passwordHash = hashPassword(newPassword, newSalt)
+        )
+        val nextList = accounts.toMutableList().apply { set(idx, updated) }
+        saveStoredAccounts(nextList)
+        return Result.success(updated.email.ifBlank { updated.username })
     }
 }

@@ -1,16 +1,14 @@
 {
-  "version": "2.1.0",
-  "versionCode": 20100,
-  "releaseName": "Lokify v2.1.0 – Violet Civic UI & Dark Mode",
+  "version": "2.1.1",
+  "versionCode": 20101,
+  "releaseName": "Lokify v2.1.1 – Ocean Blue Sign In Redesign",
   "releaseDate": "2026-12-02",
-  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.0/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.1/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Complete Violet/Lavender UI/UX Redesign across Feed, Map, Report Issue, Lok AI, and Settings & Profile.",
-    "Added persisted Light Mode and Dark Mode theme switcher inside Profile Settings.",
-    "Bundled Inter font family across all typography styles and improved responsive mobile layout spacing.",
-    "Upgraded Map screen with pure Satellite imagery, Hybrid road-label overlay, Standard street map, and Terrain layers.",
-    "Grounded Lok AI responses in live Supabase report statistics and active neighborhood context."
+    "Minimal Ocean Blue Sign In Screen: Clean centered card layout in Light Mode & Deep Navy Dark Mode.",
+    "Added full Username/Password sign-in, inline Create an Account registration, and Forgot Password recovery flows.",
+    "Preserved Google OAuth Sign-In with multi-account chooser bottom sheet and native system Google account selector."
   ],
   "forceUpdate": false
 }
