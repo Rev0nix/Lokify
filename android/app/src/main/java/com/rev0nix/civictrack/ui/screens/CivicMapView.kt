@@ -188,7 +188,7 @@ fun createUserLocationDrawable(context: Context): Drawable {
     val c = sizePx / 2f
 
     val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.argb(72, 81, 70, 216)
+        color = android.graphics.Color.argb(72, 2, 132, 199)
         style = Paint.Style.FILL
     }
     val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -196,7 +196,7 @@ fun createUserLocationDrawable(context: Context): Drawable {
         style = Paint.Style.FILL
     }
     val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#5146D8")
+        color = android.graphics.Color.parseColor("#0077B6")
         style = Paint.Style.FILL
     }
     canvas.drawCircle(c, c, sizePx * 0.46f, haloPaint)

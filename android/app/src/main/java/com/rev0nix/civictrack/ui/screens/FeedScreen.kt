@@ -590,7 +590,7 @@ fun FeedScreen(
                                                 Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
                                                 Text("Tap card to manage report", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                                             }
-                                            Text("Officer Control", fontSize = 10.sp, color = Color(0xFFEEF0FF))
+                                            Text("Officer Control", fontSize = 10.sp, color = Color(0xFFE0F2FE))
                                         }
                                     }
                                 }

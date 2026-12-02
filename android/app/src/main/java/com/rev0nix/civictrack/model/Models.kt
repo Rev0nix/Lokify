@@ -158,7 +158,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.lightLavender,
         palette.lavenderBorder,
         palette.primary,
-        0xFF5146D8.toInt()
+        0xFF0077B6.toInt()
     )
     "Reopened" -> StatusStyle(
         "Reopened",
@@ -226,7 +226,7 @@ fun formatDisplayNameFromEmail(email: String): String {
 }
 
 fun buildAvatarUrl(name: String): String =
-    "https://ui-avatars.com/api/?name=${name.trim().replace(" ", "+")}&background=4F46E5&color=fff&bold=true"
+    "https://ui-avatars.com/api/?name=${name.trim().replace(" ", "+")}&background=0077B6&color=fff&bold=true"
 
 fun parseIsoTimestampMillis(dateInput: String?): Long {
     if (dateInput.isNullOrBlank()) return 0L

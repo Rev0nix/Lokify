@@ -1,14 +1,13 @@
 {
-  "version": "2.1.2",
-  "versionCode": 20102,
-  "releaseName": "Lokify v2.1.2 – Ocean Blue Logo & Bengaluru Splash",
+  "version": "2.1.3",
+  "versionCode": 20103,
+  "releaseName": "Lokify v2.1.3 – Ocean Blue App Theme",
   "releaseDate": "2026-12-02",
-  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.2/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.3/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "New Ocean Blue App Launcher Icon: Rounded-square gradient emblem with cyan city skyline, curved road, and glowing white location pin.",
-    "Redesigned Bengaluru Splash Screen: Ocean Blue atmospheric gradient, centered Lokify logo, 'Report • Track • Improve' tagline, Vidhana Soudha skyline backdrop, and 'Building a Better Bengaluru...' loader.",
-    "Unified Ocean Blue logo across launcher icon, system launch screen, splash screen, Sign In, and app header."
+    "Unified Ocean Blue Color System: Applied crisp Ocean Blue (#0077B6 / #0EA5E9) accents, containers, markers, and Dark Navy surfaces across every screen without changing layouts.",
+    "Round Center Report Button: Updated the middle bottom-navigation '+' Report FAB to a clean circular button."
   ],
   "forceUpdate": false
 }

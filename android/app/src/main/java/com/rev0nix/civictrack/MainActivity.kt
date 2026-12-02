@@ -107,12 +107,12 @@ class MainActivity : ComponentActivity() {
         val initialDark = SessionPrefs(this).isDarkMode()
         enableEdgeToEdge(
             statusBarStyle = if (initialDark) {
-                SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+                SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
             } else {
                 SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
             },
             navigationBarStyle = if (initialDark) {
-                SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+                SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
             } else {
                 SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
             }
@@ -124,12 +124,12 @@ class MainActivity : ComponentActivity() {
             SideEffect {
                 this@MainActivity.enableEdgeToEdge(
                     statusBarStyle = if (isDarkMode) {
-                        SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+                        SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
                     } else {
                         SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     },
                     navigationBarStyle = if (isDarkMode) {
-                        SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+                        SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
                     } else {
                         SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     }

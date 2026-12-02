@@ -404,19 +404,19 @@ fun LokifyBottomNav(
                     onClick = { onTabChange("map") }
                 )
 
-                // Prominent Center Report FAB
+                // Prominent Center Report FAB (Round Button)
                 Box(
                     modifier = Modifier
                         .offset(y = (-8).dp)
                         .size(50.dp)
-                        .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = colors.primary)
-                        .clip(RoundedCornerShape(16.dp))
+                        .shadow(8.dp, CircleShape, ambientColor = colors.primary)
+                        .clip(CircleShape)
                         .background(
                             Brush.linearGradient(
                                 listOf(colors.secondary, colors.primary)
                             )
                         )
-                        .border(2.dp, colors.bgMain, RoundedCornerShape(16.dp))
+                        .border(2.dp, colors.bgMain, CircleShape)
                         .clickable { onOpenReport() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -495,10 +495,10 @@ private fun NavTabItem(
 }
 
 private val AVATAR_PALETTE = listOf(
-    Color(0xFF5146D8),
+    Color(0xFF0077B6),
     Color(0xFF20B486),
     Color(0xFF0284C7),
-    Color(0xFF7569ED),
+    Color(0xFF0EA5E9),
     Color(0xFFEAB64B)
 )
 
