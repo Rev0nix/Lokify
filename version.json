@@ -1,13 +1,13 @@
 {
-  "version": "2.1.3",
-  "versionCode": 20103,
-  "releaseName": "Lokify v2.1.3 – Ocean Blue App Theme",
+  "version": "2.1.4",
+  "versionCode": 20104,
+  "releaseName": "Lokify v2.1.4 – Single Bengaluru Splash Launch",
   "releaseDate": "2026-12-02",
-  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.3/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.4/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Unified Ocean Blue Color System: Applied crisp Ocean Blue (#0077B6 / #0EA5E9) accents, containers, markers, and Dark Navy surfaces across every screen without changing layouts.",
-    "Round Center Report Button: Updated the middle bottom-navigation '+' Report FAB to a clean circular button."
+    "Single Seamless Launch Splash: Removed the first system logo splash screen so cold launches go directly into the Vidhana Soudha Bengaluru splash screen.",
+    "Preserved all Ocean Blue UI screens, round center Report button, Sign In flows, Map layers, and Dark Mode."
   ],
   "forceUpdate": false
 }

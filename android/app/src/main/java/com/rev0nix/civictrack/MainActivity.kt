@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.google.android.gms.common.api.ApiException
 import com.rev0nix.civictrack.data.SessionPrefs
 import com.rev0nix.civictrack.data.SupabaseRepository
@@ -102,7 +101,6 @@ data class ToastNotice(
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
         super.onCreate(savedInstanceState)
         val initialDark = SessionPrefs(this).isDarkMode()
         enableEdgeToEdge(
