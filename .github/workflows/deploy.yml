@@ -69,7 +69,7 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Single Launch Splash:** Removed the duplicate initial OS logo splash screen so the app opens straight into the Ocean Blue Bengaluru Vidhana Soudha splash screen.
+            * **Direct Welcome Screen Launch:** Removed the cold-start flash screen and fade-in delay so opening the app displays the Ocean Blue Bengaluru loading welcome screen immediately.
             * **Ocean Blue UI & Round Action Button:** Preserves the app-wide Ocean Blue Light/Dark theme, round center Report button, and Sign In redesign.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk

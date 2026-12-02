@@ -1,13 +1,13 @@
 {
-  "version": "2.1.4",
-  "versionCode": 20104,
-  "releaseName": "Lokify v2.1.4 – Single Bengaluru Splash Launch",
+  "version": "2.1.5",
+  "versionCode": 20105,
+  "releaseName": "Lokify v2.1.5 – Direct Bengaluru Welcome Launch",
   "releaseDate": "2026-12-02",
-  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.4/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.5/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Single Seamless Launch Splash: Removed the first system logo splash screen so cold launches go directly into the Vidhana Soudha Bengaluru splash screen.",
-    "Preserved all Ocean Blue UI screens, round center Report button, Sign In flows, Map layers, and Dark Mode."
+    "Direct Launch to Welcome Screen: Bypassed the OS cold-start logo splash window and removed initial fade-in delay so Lokify opens straight into the Ocean Blue Bengaluru welcome loading screen.",
+    "Preserved all Ocean Blue Light/Dark UI screens, round center Report button, Sign In flows, and Map layers."
   ],
   "forceUpdate": false
 }

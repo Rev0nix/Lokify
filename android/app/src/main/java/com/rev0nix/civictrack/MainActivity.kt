@@ -101,35 +101,28 @@ data class ToastNotice(
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.AppTheme_NoActionBar)
         super.onCreate(savedInstanceState)
-        val initialDark = SessionPrefs(this).isDarkMode()
         enableEdgeToEdge(
-            statusBarStyle = if (initialDark) {
-                SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
-            } else {
-                SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
-            },
-            navigationBarStyle = if (initialDark) {
-                SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
-            } else {
-                SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
-            }
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#031930")),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#031930"))
         )
         setContent {
             val prefs = remember { SessionPrefs(this) }
             var isDarkMode by remember { mutableStateOf(prefs.isDarkMode()) }
+            var showSplash by remember { mutableStateOf(true) }
 
             SideEffect {
                 this@MainActivity.enableEdgeToEdge(
-                    statusBarStyle = if (isDarkMode) {
-                        SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
-                    } else {
-                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    statusBarStyle = when {
+                        showSplash -> SystemBarStyle.dark(AndroidColor.parseColor("#031930"))
+                        isDarkMode -> SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
+                        else -> SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     },
-                    navigationBarStyle = if (isDarkMode) {
-                        SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
-                    } else {
-                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    navigationBarStyle = when {
+                        showSplash -> SystemBarStyle.dark(AndroidColor.parseColor("#031930"))
+                        isDarkMode -> SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
+                        else -> SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     }
                 )
             }
@@ -137,6 +130,8 @@ class MainActivity : ComponentActivity() {
             LokifyTheme(darkTheme = isDarkMode) {
                 LokifyApp(
                     isDarkMode = isDarkMode,
+                    showSplash = showSplash,
+                    onFinishSplash = { showSplash = false },
                     onToggleDarkMode = { enabled ->
                         isDarkMode = enabled
                         prefs.saveDarkMode(enabled)
@@ -150,6 +145,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun LokifyApp(
     isDarkMode: Boolean,
+    showSplash: Boolean,
+    onFinishSplash: () -> Unit,
     onToggleDarkMode: (Boolean) -> Unit
 ) {
     val colors = LokifyTheme.colors
@@ -160,7 +157,6 @@ fun LokifyApp(
     val repo = remember { SupabaseRepository() }
     val deviceId = remember { prefs.getOrCreateDeviceId() }
 
-    var showSplash by remember { mutableStateOf(true) }
     var currentUser by remember { mutableStateOf(prefs.getUser()) }
     var discoveredAccounts by remember { mutableStateOf(NativeGoogleAuthHelper.discoverAccounts(context, prefs)) }
 
@@ -848,7 +844,7 @@ fun LokifyApp(
 
         // Welcome Splash Overlay
         if (showSplash) {
-            WelcomeSplashScreen(onFinish = { showSplash = false })
+            WelcomeSplashScreen(onFinish = onFinishSplash)
         }
     }
 }

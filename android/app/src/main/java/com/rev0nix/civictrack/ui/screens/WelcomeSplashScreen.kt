@@ -42,12 +42,11 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun WelcomeSplashScreen(onFinish: () -> Unit) {
-    val alphaAnim = remember { Animatable(0f) }
+    val alphaAnim = remember { Animatable(1f) }
 
     LaunchedEffect(Unit) {
-        alphaAnim.animateTo(1f, animationSpec = tween(280, easing = FastOutSlowInEasing))
-        delay(1500)
-        alphaAnim.animateTo(0f, animationSpec = tween(340, easing = FastOutSlowInEasing))
+        delay(1600)
+        alphaAnim.animateTo(0f, animationSpec = tween(320, easing = FastOutSlowInEasing))
         onFinish()
     }
 
