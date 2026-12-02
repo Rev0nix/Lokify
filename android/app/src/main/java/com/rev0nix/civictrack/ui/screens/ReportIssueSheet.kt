@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,12 +28,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.LocationOn
@@ -77,9 +78,10 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import com.rev0nix.civictrack.model.MapLayerType
 import com.rev0nix.civictrack.services.NativeLocationService
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import kotlinx.coroutines.launch
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import java.io.File
@@ -95,7 +97,7 @@ private val REPORT_CATEGORY_CHIPS = listOf(
     CategoryChipItem(5, "Drainage", Icons.Default.Waves),
     CategoryChipItem(6, "Road Damage", Icons.Default.Warning),
     CategoryChipItem(7, "Public Safety", Icons.Default.Security),
-    CategoryChipItem(8, "Other", Icons.Default.Help)
+    CategoryChipItem(8, "Other", Icons.AutoMirrored.Filled.Help)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,6 +119,7 @@ fun ReportIssueSheet(
     ) -> Result<Unit>
 ) {
     val context = LocalContext.current
+    val colors = LokifyTheme.colors
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -182,48 +185,48 @@ fun ReportIssueSheet(
     ModalBottomSheet(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
         sheetState = sheetState,
-        containerColor = Color.White,
+        containerColor = colors.cardBg,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Column {
-                    Text("Report an issue", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = LokifyColors.TextPrimary)
-                    Text("Submit photo proof and location for ward remediation", fontSize = 12.sp, color = LokifyColors.TextMuted)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Report an Issue", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = colors.primaryText)
+                    Text("Submit photo proof and location for ward remediation", fontSize = 12.sp, color = colors.secondaryText)
                 }
                 Surface(
                     shape = CircleShape,
-                    color = LokifyColors.BgSecondary,
+                    color = colors.bgSecondary,
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(34.dp)
                         .clip(CircleShape)
                         .clickable(enabled = !isSubmitting) { onDismiss() }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = LokifyColors.TextSecondary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = colors.secondaryText, modifier = Modifier.size(16.dp))
                     }
                 }
             }
-            HorizontalDivider(color = LokifyColors.BgSecondary)
+            HorizontalDivider(color = colors.border)
 
             if (validationError.isNotBlank()) {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = LokifyColors.RoseSoft,
-                    border = BorderStroke(1.dp, LokifyColors.RoseBorder),
+                    color = colors.errorSoft,
+                    border = BorderStroke(1.dp, colors.errorBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -231,29 +234,28 @@ fun ReportIssueSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Warning, contentDescription = null, tint = LokifyColors.Rose, modifier = Modifier.size(16.dp))
-                        Text(validationError, fontSize = 12.sp, color = LokifyColors.RoseDark)
+                        Icon(Icons.Default.Warning, contentDescription = null, tint = colors.error, modifier = Modifier.size(16.dp))
+                        Text(validationError, fontSize = 12.sp, color = colors.errorText)
                     }
                 }
             }
 
-            // 1. Photo Proof
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Photo proof *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
-                    Text("Required for quick verification", fontSize = 11.sp, color = LokifyColors.TextMuted)
+                    Text("Photo proof *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+                    Text("Required for quick verification", fontSize = 11.sp, color = colors.secondaryText)
                 }
 
                 if (photoUri != null) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(170.dp)
+                            .height(175.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .border(1.dp, LokifyColors.BorderSubtle, RoundedCornerShape(16.dp))
+                            .border(1.dp, colors.border, RoundedCornerShape(16.dp))
                     ) {
                         AsyncImage(
                             model = photoUri,
@@ -263,7 +265,7 @@ fun ReportIssueSheet(
                         )
                         Surface(
                             shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.9f),
+                            color = colors.cardBg.copy(alpha = 0.92f),
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(10.dp)
@@ -272,7 +274,7 @@ fun ReportIssueSheet(
                                 .clickable { photoUri = null }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Close, contentDescription = "Remove", tint = LokifyColors.RoseDark, modifier = Modifier.size(15.dp))
+                                Icon(Icons.Default.Close, contentDescription = "Remove", tint = colors.errorText, modifier = Modifier.size(15.dp))
                             }
                         }
                     }
@@ -297,28 +299,28 @@ fun ReportIssueSheet(
                 }
             }
 
-            // 2. Title
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Issue Title *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                Text("Issue Title *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    placeholder = { Text("e.g. Broken streetlight or deep pothole", fontSize = 12.sp) },
+                    placeholder = { Text("e.g. Broken streetlight or deep pothole", fontSize = 12.sp, color = colors.secondaryText) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = LokifyColors.PrimaryIndigo,
-                        unfocusedBorderColor = LokifyColors.BorderSubtle,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = LokifyColors.BgMain
+                        focusedBorderColor = colors.primary,
+                        unfocusedBorderColor = colors.border,
+                        focusedContainerColor = colors.cardBg,
+                        unfocusedContainerColor = colors.bgMain,
+                        focusedTextColor = colors.primaryText,
+                        unfocusedTextColor = colors.primaryText
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // 3. Category Grid
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Category *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                Text("Category *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                 for (rowIdx in REPORT_CATEGORY_CHIPS.indices step 2) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -329,10 +331,10 @@ fun ReportIssueSheet(
                             val selected = categoryId == chip.id
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = if (selected) LokifyColors.PrimaryIndigoSoft else LokifyColors.BgMain,
+                                color = if (selected) colors.lightLavender else colors.bgMain,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (selected) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+                                    if (selected) colors.primary else colors.border
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
@@ -340,21 +342,21 @@ fun ReportIssueSheet(
                                     .clickable { categoryId = chip.id }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Icon(
                                         chip.icon,
                                         contentDescription = null,
-                                        tint = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted,
+                                        tint = if (selected) colors.primary else colors.secondaryText,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
                                         text = chip.label,
                                         fontSize = 12.sp,
                                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                        color = if (selected) LokifyColors.PrimaryIndigoDark else LokifyColors.TextSecondary,
+                                        color = if (selected) colors.primary else colors.primaryText,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -365,59 +367,60 @@ fun ReportIssueSheet(
                 }
             }
 
-            // 4. Description
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Description", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                    Text("Description", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                     Text(
                         text = "${description.length}/500",
                         fontSize = 11.sp,
-                        color = if (description.length >= 480) LokifyColors.RoseDark else LokifyColors.TextMuted
+                        color = if (description.length >= 480) colors.errorText else colors.secondaryText
                     )
                 }
                 OutlinedTextField(
                     value = description,
                     onValueChange = { if (it.length <= 500) description = it },
-                    placeholder = { Text("Add details, landmarks, or specific hazards...", fontSize = 12.sp) },
+                    placeholder = { Text("Add details, landmarks, or specific hazards...", fontSize = 12.sp, color = colors.secondaryText) },
                     minLines = 3,
                     maxLines = 4,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = LokifyColors.PrimaryIndigo,
-                        unfocusedBorderColor = LokifyColors.BorderSubtle,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = LokifyColors.BgMain
+                        focusedBorderColor = colors.primary,
+                        unfocusedBorderColor = colors.border,
+                        focusedContainerColor = colors.cardBg,
+                        unfocusedContainerColor = colors.bgMain,
+                        focusedTextColor = colors.primaryText,
+                        unfocusedTextColor = colors.primaryText
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // 5. Email
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Icon(Icons.Default.Email, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(12.dp))
-                    Text("Email (Optional for status notifications)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.TextSecondary)
+                    Icon(Icons.Default.Email, contentDescription = null, tint = colors.primary, modifier = Modifier.size(13.dp))
+                    Text("Email (Optional for status notifications)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.secondaryText)
                 }
                 OutlinedTextField(
                     value = userEmail,
                     onValueChange = { userEmail = it },
-                    placeholder = { Text("Email address for notifications", fontSize = 12.sp) },
+                    placeholder = { Text("Email address for notifications", fontSize = 12.sp, color = colors.secondaryText) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = LokifyColors.PrimaryIndigo,
-                        unfocusedBorderColor = LokifyColors.BorderSubtle,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = LokifyColors.BgMain
+                        focusedBorderColor = colors.primary,
+                        unfocusedBorderColor = colors.border,
+                        focusedContainerColor = colors.cardBg,
+                        unfocusedContainerColor = colors.bgMain,
+                        focusedTextColor = colors.primaryText,
+                        unfocusedTextColor = colors.primaryText
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // 6. Satellite Location Preview
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -425,19 +428,19 @@ fun ReportIssueSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(14.dp))
-                        Text("Location *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = colors.primary, modifier = Modifier.size(14.dp))
+                        Text("Location *", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                     }
                     Surface(
                         shape = CircleShape,
-                        color = LokifyColors.EmeraldSoft,
-                        border = BorderStroke(1.dp, LokifyColors.EmeraldBorder)
+                        color = colors.successSoft,
+                        border = BorderStroke(1.dp, colors.successBorder)
                     ) {
                         Text(
                             "Satellite View",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = LokifyColors.EmeraldDark,
+                            color = colors.successText,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -448,17 +451,20 @@ fun ReportIssueSheet(
                         .fillMaxWidth()
                         .height(190.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .border(1.dp, LokifyColors.BorderSubtle, RoundedCornerShape(16.dp))
-                        .background(LokifyColors.BgSecondary)
+                        .border(1.dp, colors.border, RoundedCornerShape(16.dp))
+                        .background(colors.bgSecondary)
                 ) {
                     AndroidView(
                         factory = { ctx ->
+                            initOsmdroidConfig(ctx)
                             MapView(ctx).apply {
                                 setMultiTouchControls(false)
-                                setBuiltInZoomControls(false)
+                                isTilesScaledToDpi = true
+                                zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
                                 controller.setZoom(17.0)
                                 controller.setCenter(GeoPoint(activeLat, activeLng))
-                                applyLayerToMap(ctx, this, MapLayerType.SATELLITE)
+                                applyLayerToMap(ctx, this, MapLayerType.HYBRID)
+                                onResume()
                             }
                         },
                         update = { map ->
@@ -466,7 +472,7 @@ fun ReportIssueSheet(
                             val marker = Marker(map).apply {
                                 position = GeoPoint(activeLat, activeLng)
                                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                                icon = createPinDrawable(context, 0xFFEF4444.toInt(), 68)
+                                icon = createPinDrawable(context, 0xFFE56A73.toInt(), 68)
                                 infoWindow = null
                             }
                             map.overlays.removeAll { it is Marker }
@@ -478,8 +484,8 @@ fun ReportIssueSheet(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.95f),
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg.copy(alpha = 0.95f),
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(8.dp)
@@ -501,17 +507,17 @@ fun ReportIssueSheet(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             if (isLocating) {
-                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = LokifyColors.SecondaryEmerald)
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = colors.success)
                             } else {
-                                Icon(Icons.Default.MyLocation, contentDescription = "Refresh GPS", tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.MyLocation, contentDescription = "Refresh GPS", tint = colors.primary, modifier = Modifier.size(16.dp))
                             }
                         }
                     }
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.95f),
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg.copy(alpha = 0.95f),
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
@@ -526,21 +532,21 @@ fun ReportIssueSheet(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(CircleShape)
-                                    .background(if (isLocating) LokifyColors.PrimaryIndigo else LokifyColors.SecondaryEmerald)
+                                    .background(if (isLocating) colors.primary else colors.success)
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = if (isLocating) "Acquiring high accuracy GPS..." else geocodedAddress,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = LokifyColors.TextPrimary,
+                                    color = colors.primaryText,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${String.format(Locale.US, "%.5f", activeLat)}, ${String.format(Locale.US, "%.5f", activeLng)} · GPS locked",
                                     fontSize = 10.sp,
-                                    color = LokifyColors.TextMuted
+                                    color = colors.secondaryText
                                 )
                             }
                         }
@@ -548,7 +554,6 @@ fun ReportIssueSheet(
                 }
             }
 
-            // 7. Submit
             Button(
                 onClick = {
                     validationError = ""
@@ -583,16 +588,16 @@ fun ReportIssueSheet(
                 },
                 enabled = !isSubmitting,
                 shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                 contentPadding = PaddingValues(vertical = 14.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (isSubmitting) {
                     CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = Color.White)
                     Spacer(Modifier.width(8.dp))
-                    Text("Submitting report...", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Submitting report...", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 } else {
-                    Text("Submit Report", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Submit Report", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
         }
@@ -606,10 +611,11 @@ private fun PhotoPickButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = LokifyColors.BgMain,
-        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+        color = colors.bgMain,
+        border = BorderStroke(1.dp, colors.border),
         modifier = modifier
             .height(92.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -624,13 +630,13 @@ private fun PhotoPickButton(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(LokifyColors.PrimaryIndigoSoft),
+                    .background(colors.lightLavender),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(18.dp))
+                Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.height(6.dp))
-            Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.TextSecondary)
+            Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = colors.primaryText)
         }
     }
 }

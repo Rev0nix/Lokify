@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,10 +73,11 @@ import com.rev0nix.civictrack.model.getCategoryIllustrationUrl
 import com.rev0nix.civictrack.model.getCategoryName
 import com.rev0nix.civictrack.model.getRelativeTime
 import com.rev0nix.civictrack.services.NativeLocationService
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.PriorityBadge
 import com.rev0nix.civictrack.ui.components.StatusBadge
 import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import java.util.Locale
@@ -107,6 +107,7 @@ fun IssueDetailSheet(
     onUpdateStatus: (CivicIssue, String) -> Unit,
     onDeleteIssue: (CivicIssue) -> Unit
 ) {
+    val colors = LokifyTheme.colors
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var confirmedChoice by remember(issue.id) { mutableStateOf<String?>(null) }
@@ -125,7 +126,7 @@ fun IssueDetailSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = LokifyColors.BgMain,
+        containerColor = colors.bgMain,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -134,7 +135,7 @@ fun IssueDetailSheet(
                 .navigationBarsPadding()
         ) {
             // Sticky Header Bar
-            Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+            Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -150,34 +151,57 @@ fun IssueDetailSheet(
                             .clickable { onDismiss() }
                             .padding(vertical = 4.dp, horizontal = 2.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = LokifyColors.TextSecondary, modifier = Modifier.size(16.dp))
-                        Text("Back", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.TextSecondary)
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = colors.secondaryText,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            "Back",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colors.secondaryText
+                        )
                     }
 
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Surface(shape = RoundedCornerShape(6.dp), color = LokifyColors.PrimaryIndigoSoft) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Surface(shape = RoundedCornerShape(6.dp), color = colors.lightLavender) {
                             Text(
                                 text = formattedId,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = LokifyColors.PrimaryIndigo,
+                                color = colors.primary,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                             )
                         }
                         if (isAdmin) {
                             Surface(
                                 shape = CircleShape,
-                                color = LokifyColors.PrimaryIndigoSoft,
-                                border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder)
+                                color = colors.lightLavender,
+                                border = BorderStroke(1.dp, colors.lavenderBorder)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
-                                    Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(11.dp))
-                                    Text("Officer View", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigoDark)
+                                    Icon(
+                                        Icons.Default.VerifiedUser,
+                                        contentDescription = null,
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(11.dp)
+                                    )
+                                    Text(
+                                        "Officer View",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.primary
+                                    )
                                 }
                             }
                         }
@@ -186,34 +210,44 @@ fun IssueDetailSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = LokifyColors.BgSecondary,
-                            border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                            color = colors.bgSecondary,
+                            border = BorderStroke(1.dp, colors.border),
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable { onShare(issue) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Share, contentDescription = "Share", tint = LokifyColors.TextSecondary, modifier = Modifier.size(15.dp))
+                                Icon(
+                                    Icons.Default.Share,
+                                    contentDescription = "Share",
+                                    tint = colors.secondaryText,
+                                    modifier = Modifier.size(15.dp)
+                                )
                             }
                         }
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = LokifyColors.BgSecondary,
-                            border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                            color = colors.bgSecondary,
+                            border = BorderStroke(1.dp, colors.border),
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable { onDismiss() }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Close, contentDescription = "Close", tint = LokifyColors.TextSecondary, modifier = Modifier.size(16.dp))
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = "Close",
+                                    tint = colors.secondaryText,
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
                     }
                 }
             }
-            HorizontalDivider(color = LokifyColors.BorderSubtle)
+            HorizontalDivider(color = colors.border)
 
             // Scrollable Detail Content
             Column(
@@ -226,7 +260,7 @@ fun IssueDetailSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
-                        .background(LokifyColors.BgSecondary)
+                        .background(colors.bgSecondary)
                 ) {
                     AsyncImage(
                         model = imageSrc,
@@ -257,17 +291,33 @@ fun IssueDetailSheet(
                     // Title Card
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(categoryLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigo)
-                                Text("·", color = LokifyColors.TextMuted)
-                                Text(relTime, fontSize = 12.sp, color = LokifyColors.TextMuted)
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    categoryLabel,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.primary
+                                )
+                                Text("·", color = colors.mutedText)
+                                Text(relTime, fontSize = 12.sp, color = colors.mutedText)
                             }
-                            Text(issue.title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = LokifyColors.TextPrimary)
+                            Text(
+                                issue.title,
+                                fontSize = 19.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = colors.primaryText
+                            )
                         }
                     }
 
@@ -275,29 +325,49 @@ fun IssueDetailSheet(
                     if (isAdmin) {
                         Surface(
                             shape = RoundedCornerShape(18.dp),
-                            color = Color.White,
-                            border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                            color = colors.cardBg,
+                            border = BorderStroke(1.dp, colors.lavenderBorder),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
                                         Box(
                                             modifier = Modifier
                                                 .size(28.dp)
                                                 .clip(RoundedCornerShape(9.dp))
-                                                .background(LokifyColors.PrimaryIndigoSoft),
+                                                .background(colors.lightLavender),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(16.dp))
+                                            Icon(
+                                                Icons.Default.VerifiedUser,
+                                                contentDescription = null,
+                                                tint = colors.primary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
                                         }
                                         Column {
-                                            Text("Officer Actions", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
-                                            Text("Update status & notify citizen", fontSize = 11.sp, color = LokifyColors.TextMuted)
+                                            Text(
+                                                "Officer Actions",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = colors.primaryText
+                                            )
+                                            Text(
+                                                "Update status & notify citizen",
+                                                fontSize = 11.sp,
+                                                color = colors.mutedText
+                                            )
                                         }
                                     }
                                     Row(
@@ -308,37 +378,79 @@ fun IssueDetailSheet(
                                             .clickable { onDeleteIssue(issue) }
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
                                     ) {
-                                        Icon(Icons.Default.Delete, contentDescription = null, tint = LokifyColors.RoseDark, modifier = Modifier.size(14.dp))
-                                        Text("Delete", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.RoseDark)
+                                        Icon(
+                                            Icons.Default.Delete,
+                                            contentDescription = null,
+                                            tint = colors.errorText,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            "Delete",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.errorText
+                                        )
                                     }
                                 }
 
-                                HorizontalDivider(color = LokifyColors.BgSecondary)
-                                Text("Tap status to update:", fontSize = 11.sp, color = LokifyColors.TextMuted)
+                                HorizontalDivider(color = colors.bgSecondary)
+                                Text("Tap status to update:", fontSize = 11.sp, color = colors.mutedText)
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
-                                    OfficerStatusButton("Open", "Submitted", issue.status == "Submitted" || issue.status == "Open", Icons.Default.Schedule, Modifier.weight(1f)) {
+                                    OfficerStatusButton(
+                                        "Open",
+                                        "Submitted",
+                                        issue.status == "Submitted" || issue.status == "Open",
+                                        Icons.Default.Schedule,
+                                        Modifier.weight(1f)
+                                    ) {
                                         onUpdateStatus(issue, "Submitted")
                                     }
-                                    OfficerStatusButton("Ack.", "Acknowledged", issue.status == "Acknowledged", Icons.Default.Refresh, Modifier.weight(1f)) {
+                                    OfficerStatusButton(
+                                        "Ack.",
+                                        "Acknowledged",
+                                        issue.status == "Acknowledged",
+                                        Icons.Default.Refresh,
+                                        Modifier.weight(1f)
+                                    ) {
                                         onUpdateStatus(issue, "Acknowledged")
                                     }
-                                    OfficerStatusButton("Active", "In Progress", issue.status == "In Progress", Icons.Default.Warning, Modifier.weight(1f)) {
+                                    OfficerStatusButton(
+                                        "Active",
+                                        "In Progress",
+                                        issue.status == "In Progress",
+                                        Icons.Default.Warning,
+                                        Modifier.weight(1f)
+                                    ) {
                                         onUpdateStatus(issue, "In Progress")
                                     }
-                                    OfficerStatusButton("Fixed", "Resolved", issue.status == "Resolved", Icons.Default.CheckCircle, Modifier.weight(1f)) {
+                                    OfficerStatusButton(
+                                        "Fixed",
+                                        "Resolved",
+                                        issue.status == "Resolved",
+                                        Icons.Default.CheckCircle,
+                                        Modifier.weight(1f)
+                                    ) {
                                         onUpdateStatus(issue, "Resolved")
                                     }
                                 }
 
                                 if (!issue.userEmail.isNullOrBlank()) {
-                                    HorizontalDivider(color = LokifyColors.BgSecondary)
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text("Reported by:", fontSize = 11.sp, color = LokifyColors.TextMuted)
-                                        Text(issue.userEmail, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.TextPrimary)
+                                    HorizontalDivider(color = colors.bgSecondary)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text("Reported by:", fontSize = 11.sp, color = colors.mutedText)
+                                        Text(
+                                            issue.userEmail,
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.primaryText
+                                        )
                                     }
                                 }
                             }
@@ -348,12 +460,20 @@ fun IssueDetailSheet(
                     // Progress Timeline
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("Progress Timeline", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextMuted)
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                "Progress Timeline",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.mutedText
+                            )
                             TIMELINE_STEPS.forEachIndexed { idx, step ->
                                 val completed = currentIdx >= 0 && idx < currentIdx
                                 val active = idx == currentIdx
@@ -369,17 +489,17 @@ fun IssueDetailSheet(
                                             .clip(CircleShape)
                                             .background(
                                                 when {
-                                                    active -> LokifyColors.PrimaryIndigo
-                                                    completed -> LokifyColors.PrimaryIndigoSoft
-                                                    else -> LokifyColors.BgMain
+                                                    active -> colors.primary
+                                                    completed -> colors.lightLavender
+                                                    else -> colors.bgMain
                                                 }
                                             )
                                             .border(
                                                 1.dp,
                                                 when {
-                                                    active -> LokifyColors.PrimaryIndigo
-                                                    completed -> LokifyColors.PrimaryIndigoBorder
-                                                    else -> LokifyColors.BorderSubtle
+                                                    active -> colors.primary
+                                                    completed -> colors.lavenderBorder
+                                                    else -> colors.border
                                                 },
                                                 CircleShape
                                             ),
@@ -391,8 +511,8 @@ fun IssueDetailSheet(
                                             fontWeight = FontWeight.Bold,
                                             color = when {
                                                 active -> Color.White
-                                                completed -> LokifyColors.PrimaryIndigo
-                                                else -> LokifyColors.TextMuted
+                                                completed -> colors.primary
+                                                else -> colors.mutedText
                                             }
                                         )
                                     }
@@ -407,28 +527,28 @@ fun IssueDetailSheet(
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = when {
-                                                    active -> LokifyColors.PrimaryIndigo
-                                                    completed -> LokifyColors.TextPrimary
-                                                    else -> LokifyColors.TextMuted
+                                                    active -> colors.primary
+                                                    completed -> colors.primaryText
+                                                    else -> colors.mutedText
                                                 }
                                             )
                                             if (active) {
                                                 Surface(
                                                     shape = CircleShape,
-                                                    color = LokifyColors.PrimaryIndigoSoft,
-                                                    border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder)
+                                                    color = colors.lightLavender,
+                                                    border = BorderStroke(1.dp, colors.lavenderBorder)
                                                 ) {
                                                     Text(
                                                         "Current",
                                                         fontSize = 10.sp,
                                                         fontWeight = FontWeight.SemiBold,
-                                                        color = LokifyColors.PrimaryIndigoDark,
+                                                        color = colors.primary,
                                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                                     )
                                                 }
                                             }
                                         }
-                                        Text(step.subtitle, fontSize = 11.sp, color = LokifyColors.TextMuted)
+                                        Text(step.subtitle, fontSize = 11.sp, color = colors.mutedText)
                                     }
                                 }
                             }
@@ -438,12 +558,20 @@ fun IssueDetailSheet(
                     // Location & Embedded Mini Map
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Location & Map", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextMuted)
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                "Location & Map",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.mutedText
+                            )
                             val lat = issue.latitude
                             val lng = issue.longitude
                             if (lat != null && lng != null) {
@@ -452,13 +580,15 @@ fun IssueDetailSheet(
                                         .fillMaxWidth()
                                         .height(145.dp)
                                         .clip(RoundedCornerShape(14.dp))
-                                        .border(1.dp, LokifyColors.BorderSubtle, RoundedCornerShape(14.dp))
+                                        .border(1.dp, colors.border, RoundedCornerShape(14.dp))
                                 ) {
                                     AndroidView(
                                         factory = { ctx ->
+                                            initOsmdroidConfig(ctx)
                                             MapView(ctx).apply {
                                                 setMultiTouchControls(false)
-                                                setBuiltInZoomControls(false)
+                                                zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+                                                isTilesScaledToDpi = true
                                                 controller.setZoom(16.0)
                                                 controller.setCenter(GeoPoint(lat, lng))
                                                 applyLayerToMap(ctx, this, MapLayerType.STANDARD)
@@ -467,7 +597,7 @@ fun IssueDetailSheet(
                                                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                                                     icon = createPinDrawable(
                                                         ctx,
-                                                        if (isResolved) 0xFF10B981.toInt() else 0xFFEF4444.toInt(),
+                                                        if (isResolved) 0xFF20B486.toInt() else 0xFFE56A73.toInt(),
                                                         64
                                                     )
                                                     infoWindow = null
@@ -480,18 +610,33 @@ fun IssueDetailSheet(
                                 }
                             }
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
                                 Box(
                                     modifier = Modifier
                                         .size(32.dp)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(LokifyColors.PrimaryIndigoSoft),
+                                        .background(colors.lightLavender),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(16.dp))
+                                    Icon(
+                                        Icons.Default.LocationOn,
+                                        contentDescription = null,
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(locality, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        locality,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = colors.primaryText,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
                                     Text(
                                         text = addressText ?: if (lat != null && lng != null) {
                                             "Coordinates: ${String.format(Locale.US, "%.5f", lat)}, ${String.format(Locale.US, "%.5f", lng)}"
@@ -499,7 +644,7 @@ fun IssueDetailSheet(
                                             "Location pinned"
                                         },
                                         fontSize = 12.sp,
-                                        color = LokifyColors.TextMuted
+                                        color = colors.mutedText
                                     )
                                 }
                             }
@@ -507,8 +652,8 @@ fun IssueDetailSheet(
                             if (lat != null && lng != null) {
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
-                                    color = LokifyColors.PrimaryIndigoSoft,
-                                    border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                                    color = colors.lightLavender,
+                                    border = BorderStroke(1.dp, colors.lavenderBorder),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(12.dp))
                                         .clickable {
@@ -521,8 +666,18 @@ fun IssueDetailSheet(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Text("Open in Google Maps", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigoDark)
-                                        Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = LokifyColors.PrimaryIndigoDark, modifier = Modifier.size(13.dp))
+                                        Text(
+                                            "Open in Google Maps",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = colors.primary
+                                        )
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.OpenInNew,
+                                            contentDescription = null,
+                                            tint = colors.primary,
+                                            modifier = Modifier.size(13.dp)
+                                        )
                                     }
                                 }
                             }
@@ -532,16 +687,24 @@ fun IssueDetailSheet(
                     // Description
                     Surface(
                         shape = RoundedCornerShape(18.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Details", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextMuted)
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                "Details",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.mutedText
+                            )
                             Text(
                                 text = issue.description.ifBlank { "No additional description was provided." },
                                 fontSize = 13.sp,
-                                color = LokifyColors.TextSecondary,
+                                color = colors.secondaryText,
                                 lineHeight = 19.sp
                             )
                         }
@@ -551,30 +714,50 @@ fun IssueDetailSheet(
                     if (isResolved) {
                         Surface(
                             shape = RoundedCornerShape(18.dp),
-                            color = LokifyColors.EmeraldSoft,
-                            border = BorderStroke(1.dp, LokifyColors.EmeraldBorder),
+                            color = colors.successSoft,
+                            border = BorderStroke(1.dp, colors.successBorder),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = LokifyColors.SecondaryEmerald, modifier = Modifier.size(18.dp))
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = colors.success,
+                                        modifier = Modifier.size(18.dp)
+                                    )
                                     Column {
-                                        Text("Marked resolved by municipal team", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
-                                        Text("Have you verified the site recently? Let the community know if it's fixed.", fontSize = 11.sp, color = LokifyColors.TextSecondary)
+                                        Text(
+                                            "Marked resolved by municipal team",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = colors.primaryText
+                                        )
+                                        Text(
+                                            "Have you verified the site recently? Let the community know if it's fixed.",
+                                            fontSize = 11.sp,
+                                            color = colors.secondaryText
+                                        )
                                     }
                                 }
                                 if (confirmedChoice != null) {
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = Color.White,
-                                        border = BorderStroke(1.dp, LokifyColors.EmeraldBorder),
+                                        color = colors.cardBg,
+                                        border = BorderStroke(1.dp, colors.successBorder),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text(
                                             "Thank you! Your feedback has been recorded.",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = LokifyColors.EmeraldDark,
+                                            color = colors.successText,
                                             modifier = Modifier.padding(10.dp)
                                         )
                                     }
@@ -586,10 +769,13 @@ fun IssueDetailSheet(
                                                 onConfirmFixed(true)
                                             },
                                             shape = RoundedCornerShape(12.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.SecondaryEmerald),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = colors.success,
+                                                contentColor = Color.White
+                                            ),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Text("Confirm Fixed 👍", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("Confirm Fixed", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                         }
                                         Button(
                                             onClick = {
@@ -597,11 +783,14 @@ fun IssueDetailSheet(
                                                 onConfirmFixed(false)
                                             },
                                             shape = RoundedCornerShape(12.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = LokifyColors.RoseDark),
-                                            border = BorderStroke(1.dp, LokifyColors.RoseBorder),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = colors.cardBg,
+                                                contentColor = colors.errorText
+                                            ),
+                                            border = BorderStroke(1.dp, colors.errorBorder),
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Text("Still Broken ⚠️", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                            Text("Still Broken", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                 }
@@ -612,8 +801,8 @@ fun IssueDetailSheet(
             }
 
             // Bottom Action Bar
-            HorizontalDivider(color = LokifyColors.BorderSubtle)
-            Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = colors.border)
+            Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -623,10 +812,10 @@ fun IssueDetailSheet(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = if (isUpvoted) LokifyColors.PrimaryIndigoSoft else LokifyColors.BgMain,
+                        color = if (isUpvoted) colors.lightLavender else colors.bgMain,
                         border = BorderStroke(
                             1.dp,
-                            if (isUpvoted) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+                            if (isUpvoted) colors.primary else colors.border
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -641,7 +830,7 @@ fun IssueDetailSheet(
                             Icon(
                                 if (isUpvoted) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                                 contentDescription = null,
-                                tint = if (isUpvoted) LokifyColors.PrimaryIndigo else LokifyColors.TextSecondary,
+                                tint = if (isUpvoted) colors.primary else colors.secondaryText,
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(Modifier.width(6.dp))
@@ -649,17 +838,17 @@ fun IssueDetailSheet(
                                 "Upvote (${issue.upvotes})",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isUpvoted) LokifyColors.PrimaryIndigoDark else LokifyColors.TextSecondary
+                                color = if (isUpvoted) colors.primary else colors.secondaryText
                             )
                         }
                     }
 
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = if (isFollowed) LokifyColors.PrimaryIndigoSoft else LokifyColors.BgMain,
+                        color = if (isFollowed) colors.lightLavender else colors.bgMain,
                         border = BorderStroke(
                             1.dp,
-                            if (isFollowed) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+                            if (isFollowed) colors.primary else colors.border
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -674,7 +863,7 @@ fun IssueDetailSheet(
                             Icon(
                                 if (isFollowed) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                                 contentDescription = null,
-                                tint = if (isFollowed) LokifyColors.PrimaryIndigo else LokifyColors.TextSecondary,
+                                tint = if (isFollowed) colors.primary else colors.secondaryText,
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(Modifier.width(6.dp))
@@ -682,22 +871,27 @@ fun IssueDetailSheet(
                                 if (isFollowed) "Following" else "Follow",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isFollowed) LokifyColors.PrimaryIndigoDark else LokifyColors.TextSecondary
+                                color = if (isFollowed) colors.primary else colors.secondaryText
                             )
                         }
                     }
 
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = LokifyColors.BgMain,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgMain,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .size(42.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { onShare(issue) }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Share, contentDescription = "Share", tint = LokifyColors.TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = "Share",
+                                tint = colors.secondaryText,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
                 }
@@ -715,12 +909,13 @@ private fun OfficerStatusButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
         shape = RoundedCornerShape(10.dp),
-        color = if (selected) LokifyColors.PrimaryIndigoSoft else LokifyColors.BgMain,
+        color = if (selected) colors.lightLavender else colors.bgMain,
         border = BorderStroke(
             1.dp,
-            if (selected) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+            if (selected) colors.primary else colors.border
         ),
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
@@ -734,7 +929,7 @@ private fun OfficerStatusButton(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted,
+                tint = if (selected) colors.primary else colors.mutedText,
                 modifier = Modifier.size(12.dp)
             )
             Spacer(Modifier.width(3.dp))
@@ -742,7 +937,7 @@ private fun OfficerStatusButton(
                 text = label,
                 fontSize = 10.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = if (selected) LokifyColors.PrimaryIndigoDark else LokifyColors.TextSecondary,
+                color = if (selected) colors.primary else colors.secondaryText,
                 maxLines = 1
             )
         }

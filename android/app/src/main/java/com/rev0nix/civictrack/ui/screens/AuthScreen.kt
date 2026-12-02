@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -68,7 +69,7 @@ import com.rev0nix.civictrack.model.CivicUser
 import com.rev0nix.civictrack.model.GoogleAccountItem
 import com.rev0nix.civictrack.model.buildAvatarUrl
 import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.GoogleAccountChooserBottomSheet
 import com.rev0nix.civictrack.ui.components.GoogleGLogo
 import com.rev0nix.civictrack.ui.components.LokifyLogo
@@ -79,6 +80,7 @@ fun AuthScreen(
     onLaunchSystemGooglePicker: () -> Unit,
     onLogin: (CivicUser) -> Unit
 ) {
+    val colors = LokifyTheme.colors
     var activeTab by remember { mutableStateOf("citizen") }
     var citizenEmail by remember { mutableStateOf("") }
     var officerEmail by remember { mutableStateOf("") }
@@ -108,19 +110,17 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LokifyColors.BgMain)
+            .background(colors.bgMain)
     ) {
-        // Subtle Top Indigo Wash
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(260.dp)
+                .height(250.dp)
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            Color(0xFFE0E7FF),
-                            Color(0xFFECFDF5).copy(alpha = 0.45f),
-                            LokifyColors.BgMain
+                            colors.lightLavender,
+                            colors.bgMain
                         )
                     )
                 )
@@ -131,15 +131,16 @@ fun AuthScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // App Cover Card
+            // Cover Card
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                border = BorderStroke(1.dp, colors.border),
                 shadowElevation = 6.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -159,16 +160,15 @@ fun AuthScreen(
                                 Brush.verticalGradient(
                                     listOf(
                                         Color.Transparent,
-                                        Color(0x990F172A)
+                                        Color(0xA610131D)
                                     )
                                 )
                             )
                     )
 
-                    // Top Floating Pill
                     Surface(
                         shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.92f),
+                        color = colors.cardBg.copy(alpha = 0.94f),
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(12.dp)
@@ -181,19 +181,18 @@ fun AuthScreen(
                             Icon(
                                 Icons.Default.AutoAwesome,
                                 contentDescription = null,
-                                tint = LokifyColors.SecondaryEmerald,
+                                tint = colors.success,
                                 modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = "Smart Civic Tracker",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = LokifyColors.PrimaryIndigoDark
+                                color = colors.primary
                             )
                         }
                     }
 
-                    // Bottom Branding Overlay
                     Row(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -212,7 +211,7 @@ fun AuthScreen(
                             Text(
                                 text = "Report civic issues & track live repairs",
                                 fontSize = 11.sp,
-                                color = Color(0xFFE2E8F0)
+                                color = Color(0xFFE2E5ED)
                             )
                         }
                     }
@@ -224,8 +223,8 @@ fun AuthScreen(
             // Main Auth Card
             Surface(
                 shape = RoundedCornerShape(26.dp),
-                color = Color.White,
-                border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                color = colors.cardBg,
+                border = BorderStroke(1.dp, colors.border),
                 shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -233,11 +232,10 @@ fun AuthScreen(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    // Segmented Tab Switcher
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = LokifyColors.BgSecondary,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgSecondary,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -270,8 +268,8 @@ fun AuthScreen(
                     if (errorMessage.isNotBlank()) {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = LokifyColors.RoseSoft,
-                            border = BorderStroke(1.dp, LokifyColors.RoseBorder),
+                            color = colors.errorSoft,
+                            border = BorderStroke(1.dp, colors.errorBorder),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -282,25 +280,24 @@ fun AuthScreen(
                                 Icon(
                                     Icons.Default.Warning,
                                     contentDescription = null,
-                                    tint = LokifyColors.Rose,
+                                    tint = colors.error,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = errorMessage,
                                     fontSize = 12.sp,
-                                    color = LokifyColors.RoseDark
+                                    color = colors.errorText
                                 )
                             }
                         }
                     }
 
                     if (activeTab == "citizen") {
-                        // Google One-Tap Quick Card
                         if (primaryOneTapAccount != null) {
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
-                                color = LokifyColors.PrimaryIndigoSoft.copy(alpha = 0.75f),
-                                border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                                color = colors.lightLavender,
+                                border = BorderStroke(1.dp, colors.lavenderBorder),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(16.dp))
@@ -333,7 +330,7 @@ fun AuthScreen(
                                                     modifier = Modifier
                                                         .size(36.dp)
                                                         .clip(CircleShape)
-                                                        .background(LokifyColors.PrimaryIndigo),
+                                                        .background(colors.primary),
                                                     contentAlignment = Alignment.Center
                                                 ) {
                                                     Text(
@@ -349,8 +346,8 @@ fun AuthScreen(
                                                     .align(Alignment.BottomEnd)
                                                     .size(16.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color.White)
-                                                    .border(1.dp, LokifyColors.BorderSubtle, CircleShape),
+                                                    .background(colors.cardBg)
+                                                    .border(1.dp, colors.border, CircleShape),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 GoogleGLogo(Modifier.size(10.dp))
@@ -362,14 +359,14 @@ fun AuthScreen(
                                                 text = "Continue as ${primaryOneTapAccount.displayName}",
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = LokifyColors.TextPrimary,
+                                                color = colors.primaryText,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                             Text(
                                                 text = primaryOneTapAccount.email,
                                                 fontSize = 11.sp,
-                                                color = LokifyColors.TextMuted,
+                                                color = colors.secondaryText,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -379,18 +376,17 @@ fun AuthScreen(
                                     Icon(
                                         Icons.Default.ChevronRight,
                                         contentDescription = null,
-                                        tint = LokifyColors.PrimaryIndigo,
+                                        tint = colors.primary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
                         }
 
-                        // Official Google Button
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = Color.White,
-                            border = BorderStroke(1.dp, Color(0xFFCBD5E1)),
+                            color = colors.bgMain,
+                            border = BorderStroke(1.dp, colors.border),
                             shadowElevation = 1.dp,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -412,53 +408,53 @@ fun AuthScreen(
                                     },
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = LokifyColors.TextPrimary
+                                    color = colors.primaryText
                                 )
                             }
                         }
 
-                        // Divider
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            HorizontalDivider(modifier = Modifier.weight(1f), color = LokifyColors.BorderSubtle)
+                            HorizontalDivider(modifier = Modifier.weight(1f), color = colors.border)
                             Text(
                                 text = "OR SIGN IN WITH EMAIL",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = LokifyColors.TextMuted
+                                color = colors.secondaryText
                             )
-                            HorizontalDivider(modifier = Modifier.weight(1f), color = LokifyColors.BorderSubtle)
+                            HorizontalDivider(modifier = Modifier.weight(1f), color = colors.border)
                         }
 
-                        // Direct Email Input
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 text = "Email Address",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = LokifyColors.TextSecondary
+                                color = colors.secondaryText
                             )
                             OutlinedTextField(
                                 value = citizenEmail,
                                 onValueChange = { citizenEmail = it },
-                                placeholder = { Text("you@example.com", fontSize = 12.sp) },
+                                placeholder = { Text("you@example.com", fontSize = 12.sp, color = colors.secondaryText) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.Email,
                                         contentDescription = null,
-                                        tint = LokifyColors.TextMuted,
+                                        tint = colors.secondaryText,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 },
                                 singleLine = true,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = LokifyColors.PrimaryIndigo,
-                                    unfocusedBorderColor = LokifyColors.BorderSubtle,
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = LokifyColors.BgMain
+                                    focusedBorderColor = colors.primary,
+                                    unfocusedBorderColor = colors.border,
+                                    focusedContainerColor = colors.cardBg,
+                                    unfocusedContainerColor = colors.bgMain,
+                                    focusedTextColor = colors.primaryText,
+                                    unfocusedTextColor = colors.primaryText
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -489,20 +485,19 @@ fun AuthScreen(
                                 }
                             },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                             contentPadding = PaddingValues(vertical = 13.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Continue with Email", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Continue with Email", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             Spacer(Modifier.width(6.dp))
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                         }
                     } else {
-                        // Ward Officer Login
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = LokifyColors.PrimaryIndigoSoft,
-                            border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                            color = colors.lightLavender,
+                            border = BorderStroke(1.dp, colors.lavenderBorder),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -513,14 +508,14 @@ fun AuthScreen(
                                 Icon(
                                     Icons.Default.VerifiedUser,
                                     contentDescription = null,
-                                    tint = LokifyColors.PrimaryIndigo,
+                                    tint = colors.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = "Official municipal officer login for grievance inspection and status updates.",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = LokifyColors.PrimaryIndigoDark
+                                    color = colors.primaryText
                                 )
                             }
                         }
@@ -530,22 +525,24 @@ fun AuthScreen(
                                 text = "Official Email Address",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = LokifyColors.TextSecondary
+                                color = colors.secondaryText
                             )
                             OutlinedTextField(
                                 value = officerEmail,
                                 onValueChange = { officerEmail = it },
-                                placeholder = { Text("officer@municipality.gov", fontSize = 12.sp) },
+                                placeholder = { Text("officer@municipality.gov", fontSize = 12.sp, color = colors.secondaryText) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Email, contentDescription = null, tint = LokifyColors.TextMuted, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Email, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(16.dp))
                                 },
                                 singleLine = true,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = LokifyColors.PrimaryIndigo,
-                                    unfocusedBorderColor = LokifyColors.BorderSubtle,
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = LokifyColors.BgMain
+                                    focusedBorderColor = colors.primary,
+                                    unfocusedBorderColor = colors.border,
+                                    focusedContainerColor = colors.cardBg,
+                                    unfocusedContainerColor = colors.bgMain,
+                                    focusedTextColor = colors.primaryText,
+                                    unfocusedTextColor = colors.primaryText
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -556,21 +553,21 @@ fun AuthScreen(
                                 text = "Password",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = LokifyColors.TextSecondary
+                                color = colors.secondaryText
                             )
                             OutlinedTextField(
                                 value = officerPassword,
                                 onValueChange = { officerPassword = it },
-                                placeholder = { Text("Enter officer password", fontSize = 12.sp) },
+                                placeholder = { Text("Enter officer password", fontSize = 12.sp, color = colors.secondaryText) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Lock, contentDescription = null, tint = LokifyColors.TextMuted, modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Default.Lock, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(16.dp))
                                 },
                                 trailingIcon = {
                                     IconButton(onClick = { showPassword = !showPassword }) {
                                         Icon(
                                             if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                             contentDescription = "Toggle password",
-                                            tint = LokifyColors.TextMuted,
+                                            tint = colors.secondaryText,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -579,10 +576,12 @@ fun AuthScreen(
                                 singleLine = true,
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = LokifyColors.PrimaryIndigo,
-                                    unfocusedBorderColor = LokifyColors.BorderSubtle,
-                                    focusedContainerColor = Color.White,
-                                    unfocusedContainerColor = LokifyColors.BgMain
+                                    focusedBorderColor = colors.primary,
+                                    unfocusedBorderColor = colors.border,
+                                    focusedContainerColor = colors.cardBg,
+                                    unfocusedContainerColor = colors.bgMain,
+                                    focusedTextColor = colors.primaryText,
+                                    unfocusedTextColor = colors.primaryText
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -612,13 +611,13 @@ fun AuthScreen(
                                 }
                             },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                             contentPadding = PaddingValues(vertical = 13.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(Icons.Default.VerifiedUser, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Sign In as Ward Officer", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Sign In as Ward Officer", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
                         }
                     }
                 }
@@ -628,7 +627,7 @@ fun AuthScreen(
             Text(
                 text = "Lokify Civic Infrastructure · Verified Native Android",
                 fontSize = 11.sp,
-                color = LokifyColors.TextMuted
+                color = colors.secondaryText
             )
         }
     }
@@ -654,10 +653,11 @@ private fun TabButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) Color.White else Color.Transparent,
-        border = if (selected) BorderStroke(1.dp, LokifyColors.BorderSubtle) else null,
+        color = if (selected) colors.cardBg else Color.Transparent,
+        border = if (selected) BorderStroke(1.dp, colors.border) else null,
         shadowElevation = if (selected) 1.dp else 0.dp,
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
@@ -671,7 +671,7 @@ private fun TabButton(
             Icon(
                 icon,
                 contentDescription = null,
-                tint = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted,
+                tint = if (selected) colors.primary else colors.secondaryText,
                 modifier = Modifier.size(15.dp)
             )
             Spacer(Modifier.width(6.dp))
@@ -679,7 +679,7 @@ private fun TabButton(
                 text = label,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextSecondary
+                color = if (selected) colors.primary else colors.secondaryText
             )
         }
     }

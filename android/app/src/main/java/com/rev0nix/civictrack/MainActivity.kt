@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +72,6 @@ import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.services.NativeGoogleAuthHelper
 import com.rev0nix.civictrack.services.NativeLocationService
 import com.rev0nix.civictrack.services.NativeUpdaterService
-import com.rev0nix.civictrack.theme.LokifyColors
 import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.LokifyBottomNav
 import com.rev0nix.civictrack.ui.components.MobileTopHeader
@@ -104,26 +104,57 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        val initialDark = SessionPrefs(this).isDarkMode()
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(
-                AndroidColor.parseColor("#F8FAFC"),
-                AndroidColor.parseColor("#F8FAFC")
-            ),
-            navigationBarStyle = SystemBarStyle.light(
-                AndroidColor.WHITE,
-                AndroidColor.WHITE
-            )
+            statusBarStyle = if (initialDark) {
+                SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+            } else {
+                SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+            },
+            navigationBarStyle = if (initialDark) {
+                SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+            } else {
+                SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+            }
         )
         setContent {
-            LokifyTheme {
-                LokifyApp()
+            val prefs = remember { SessionPrefs(this) }
+            var isDarkMode by remember { mutableStateOf(prefs.isDarkMode()) }
+
+            SideEffect {
+                this@MainActivity.enableEdgeToEdge(
+                    statusBarStyle = if (isDarkMode) {
+                        SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+                    } else {
+                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    },
+                    navigationBarStyle = if (isDarkMode) {
+                        SystemBarStyle.dark(AndroidColor.parseColor("#191E2B"))
+                    } else {
+                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    }
+                )
+            }
+
+            LokifyTheme(darkTheme = isDarkMode) {
+                LokifyApp(
+                    isDarkMode = isDarkMode,
+                    onToggleDarkMode = { enabled ->
+                        isDarkMode = enabled
+                        prefs.saveDarkMode(enabled)
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-fun LokifyApp() {
+fun LokifyApp(
+    isDarkMode: Boolean,
+    onToggleDarkMode: (Boolean) -> Unit
+) {
+    val colors = LokifyTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -364,7 +395,7 @@ fun LokifyApp() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(LokifyColors.BgMain)
+            .background(colors.bgMain)
     ) {
         val activeUser = currentUser
         if (activeUser == null) {
@@ -397,7 +428,7 @@ fun LokifyApp() {
             }
 
             Scaffold(
-                containerColor = LokifyColors.BgMain,
+                containerColor = colors.bgMain,
                 topBar = {
                     MobileTopHeader(
                         currentLocality = currentLocality,
@@ -506,13 +537,23 @@ fun LokifyApp() {
                             onBack = { activeTab = previousTab.ifBlank { "feed" } }
                         )
 
-                        "lok-ai" -> LokAiScreen(onOpenReport = { showReportSheet = true })
+                        "lok-ai" -> LokAiScreen(
+                            issues = issues,
+                            currentUserEmail = activeUser.email,
+                            currentDeviceId = deviceId,
+                            currentLocality = currentLocality,
+                            onOpenReport = { showReportSheet = true }
+                        )
 
                         "profile" -> ProfileScreen(
                             user = activeUser,
                             userLocality = currentLocality,
                             issues = issues,
+                            followedIds = followedIds,
                             myIssuesCount = myIssuesCount,
+                            isDarkMode = isDarkMode,
+                            onToggleDarkMode = onToggleDarkMode,
+                            onSelectIssue = { selectedIssue = it },
                             onNavigateTab = { tab ->
                                 if (activeTab != "alerts") previousTab = activeTab
                                 activeTab = tab
@@ -684,9 +725,9 @@ fun LokifyApp() {
         if (toDelete != null) {
             AlertDialog(
                 onDismissRequest = { deleteConfirmIssue = null },
-                containerColor = Color.White,
-                title = { Text("Delete Report?", fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary) },
-                text = { Text("Are you sure you want to delete \"${toDelete.title}\"?", color = LokifyColors.TextSecondary) },
+                containerColor = colors.cardBg,
+                title = { Text("Delete Report?", fontWeight = FontWeight.Bold, color = colors.primaryText) },
+                text = { Text("Are you sure you want to delete \"${toDelete.title}\"?", color = colors.secondaryText) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -702,14 +743,17 @@ fun LokifyApp() {
                                 }
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.Rose)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.error,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("Delete")
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { deleteConfirmIssue = null }) {
-                        Text("Cancel", color = LokifyColors.TextSecondary)
+                        Text("Cancel", color = colors.secondaryText)
                     }
                 }
             )
@@ -719,9 +763,9 @@ fun LokifyApp() {
         if (showLogoutConfirm) {
             AlertDialog(
                 onDismissRequest = { showLogoutConfirm = false },
-                containerColor = Color.White,
-                title = { Text("Sign Out", fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary) },
-                text = { Text("Sign out of your Lokify session?", color = LokifyColors.TextSecondary) },
+                containerColor = colors.cardBg,
+                title = { Text("Sign Out", fontWeight = FontWeight.Bold, color = colors.primaryText) },
+                text = { Text("Sign out of your Lokify session?", color = colors.secondaryText) },
                 confirmButton = {
                     Button(
                         onClick = {
@@ -731,14 +775,17 @@ fun LokifyApp() {
                             NativeGoogleAuthHelper.signOut(context)
                             showToast("Signed out successfully.", "info")
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = Color.White
+                        )
                     ) {
                         Text("Sign Out")
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showLogoutConfirm = false }) {
-                        Text("Cancel", color = LokifyColors.TextSecondary)
+                        Text("Cancel", color = colors.secondaryText)
                     }
                 }
             )
@@ -749,15 +796,15 @@ fun LokifyApp() {
         if (activeToast != null) {
             Dialog(onDismissRequest = { toast = null }) {
                 val (bg, border, tint, icon) = when (activeToast.type) {
-                    "success" -> listOf(LokifyColors.EmeraldSoft, LokifyColors.EmeraldBorder, LokifyColors.SecondaryEmerald, Icons.Default.CheckCircle)
-                    "error" -> listOf(LokifyColors.RoseSoft, LokifyColors.RoseBorder, LokifyColors.Rose, Icons.Default.Warning)
-                    else -> listOf(LokifyColors.PrimaryIndigoSoft, LokifyColors.PrimaryIndigoBorder, LokifyColors.PrimaryIndigo, Icons.Default.Notifications)
+                    "success" -> listOf(colors.successSoft, colors.successBorder, colors.success, Icons.Default.CheckCircle)
+                    "error" -> listOf(colors.errorSoft, colors.errorBorder, colors.error, Icons.Default.Warning)
+                    else -> listOf(colors.lightLavender, colors.lavenderBorder, colors.primary, Icons.Default.Notifications)
                 }
                 @Suppress("UNCHECKED_CAST")
                 val iconVec = icon as androidx.compose.ui.graphics.vector.ImageVector
                 Surface(
                     shape = RoundedCornerShape(26.dp),
-                    color = Color.White,
+                    color = colors.cardBg,
                     border = BorderStroke(1.dp, border as Color),
                     shadowElevation = 12.dp,
                     modifier = Modifier.fillMaxWidth()
@@ -776,18 +823,21 @@ fun LokifyApp() {
                         ) {
                             Icon(iconVec, contentDescription = null, tint = tint as Color, modifier = Modifier.size(24.dp))
                         }
-                        Text(activeToast.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                        Text(activeToast.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                         Text(
                             text = activeToast.message,
                             fontSize = 12.sp,
-                            color = LokifyColors.TextSecondary,
+                            color = colors.secondaryText,
                             textAlign = TextAlign.Center
                         )
                         Spacer(Modifier.height(4.dp))
                         Button(
                             onClick = { toast = null },
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primary,
+                                contentColor = Color.White
+                            ),
                             contentPadding = PaddingValues(vertical = 11.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {

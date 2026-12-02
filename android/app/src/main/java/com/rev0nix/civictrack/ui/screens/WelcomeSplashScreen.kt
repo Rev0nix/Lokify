@@ -35,9 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,18 +43,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rev0nix.civictrack.R
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.LokifyLogo
 import kotlinx.coroutines.delay
 
 @Composable
 fun WelcomeSplashScreen(onFinish: () -> Unit) {
+    val colors = LokifyTheme.colors
     val alphaAnim = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        alphaAnim.animateTo(1f, animationSpec = tween(320, easing = FastOutSlowInEasing))
-        delay(1400)
-        alphaAnim.animateTo(0f, animationSpec = tween(380, easing = FastOutSlowInEasing))
+        alphaAnim.animateTo(1f, animationSpec = tween(300, easing = FastOutSlowInEasing))
+        delay(1300)
+        alphaAnim.animateTo(0f, animationSpec = tween(360, easing = FastOutSlowInEasing))
         onFinish()
     }
 
@@ -87,9 +86,9 @@ fun WelcomeSplashScreen(onFinish: () -> Unit) {
             .background(
                 Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFEEF2FF),
-                        LokifyColors.BgMain,
-                        LokifyColors.BgMain
+                        colors.lightLavender,
+                        colors.bgMain,
+                        colors.bgMain
                     )
                 )
             )
@@ -102,8 +101,8 @@ fun WelcomeSplashScreen(onFinish: () -> Unit) {
         ) {
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
-                shadowElevation = 12.dp,
+                border = BorderStroke(1.dp, colors.border),
+                shadowElevation = 10.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
@@ -124,7 +123,7 @@ fun WelcomeSplashScreen(onFinish: () -> Unit) {
                 text = "Lokify",
                 fontSize = 32.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = LokifyColors.TextPrimary,
+                color = colors.primaryText,
                 letterSpacing = (-0.5).sp
             )
 
@@ -136,7 +135,7 @@ fun WelcomeSplashScreen(onFinish: () -> Unit) {
                     .clip(CircleShape)
                     .background(
                         Brush.horizontalGradient(
-                            listOf(LokifyColors.PrimaryIndigo, LokifyColors.SecondaryEmerald)
+                            listOf(colors.primary, colors.success)
                         )
                     )
             )
@@ -146,14 +145,14 @@ fun WelcomeSplashScreen(onFinish: () -> Unit) {
                 text = "Smart Municipal Grievance Tracker",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = LokifyColors.PrimaryIndigo,
+                color = colors.primary,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "Your city. Your voice. Real-time civic impact.",
                 fontSize = 12.sp,
-                color = LokifyColors.TextMuted,
+                color = colors.secondaryText,
                 textAlign = TextAlign.Center
             )
 
@@ -164,21 +163,21 @@ fun WelcomeSplashScreen(onFinish: () -> Unit) {
                         .offset(y = dot1.dp)
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(LokifyColors.PrimaryIndigo)
+                        .background(colors.primary)
                 )
                 Box(
                     modifier = Modifier
                         .offset(y = dot2.dp)
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF818CF8))
+                        .background(colors.secondary)
                 )
                 Box(
                     modifier = Modifier
                         .offset(y = dot3.dp)
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(LokifyColors.SecondaryEmerald)
+                        .background(colors.success)
                 )
             }
         }

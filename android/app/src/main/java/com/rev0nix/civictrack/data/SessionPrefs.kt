@@ -145,6 +145,12 @@ class SessionPrefs(context: Context) {
         prefs.edit().putString("map_layer", layer.id).apply()
     }
 
+    fun isDarkMode(): Boolean = prefs.getBoolean("dark_mode", false)
+
+    fun saveDarkMode(enabled: Boolean) {
+        prefs.edit().putBoolean("dark_mode", enabled).apply()
+    }
+
     fun getAlerts(): List<ActivityAlert> {
         val raw = prefs.getString("alerts", null) ?: return emptyList()
         return try {

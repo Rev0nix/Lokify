@@ -1,7 +1,9 @@
 package com.rev0nix.civictrack.model
 
 import androidx.compose.ui.graphics.Color
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.DarkLokifyPalette
+import com.rev0nix.civictrack.theme.LightLokifyPalette
+import com.rev0nix.civictrack.theme.LokifyPalette
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -125,54 +127,54 @@ data class StatusStyle(
     val markerHex: Int
 )
 
-fun getStatusStyle(status: String?): StatusStyle = when (status) {
+fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette): StatusStyle = when (status) {
     "Resolved" -> StatusStyle(
         "Resolved",
-        LokifyColors.EmeraldDark,
-        LokifyColors.EmeraldSoft,
-        LokifyColors.EmeraldBorder,
-        LokifyColors.SecondaryEmerald,
-        0xFF10B981.toInt()
+        palette.successText,
+        palette.successSoft,
+        palette.successBorder,
+        palette.success,
+        0xFF20B486.toInt()
     )
     "In Progress" -> StatusStyle(
         "In Progress",
-        Color(0xFFB45309),
-        LokifyColors.AmberSoft,
-        LokifyColors.AmberBorder,
-        LokifyColors.Amber,
-        0xFFF59E0B.toInt()
+        palette.warningText,
+        palette.warningSoft,
+        palette.warningBorder,
+        palette.warning,
+        0xFFEAB64B.toInt()
     )
     "Assigned" -> StatusStyle(
         "Assigned",
-        Color(0xFF0369A1),
-        LokifyColors.SkySoft,
-        LokifyColors.SkyBorder,
-        LokifyColors.Sky,
+        palette.skyText,
+        palette.skySoft,
+        palette.skyBorder,
+        palette.sky,
         0xFF0284C7.toInt()
     )
     "Acknowledged" -> StatusStyle(
         "Acknowledged",
-        LokifyColors.PrimaryIndigoDark,
-        LokifyColors.PrimaryIndigoSoft,
-        LokifyColors.PrimaryIndigoBorder,
-        LokifyColors.PrimaryIndigo,
-        0xFF4F46E5.toInt()
+        palette.primary,
+        palette.lightLavender,
+        palette.lavenderBorder,
+        palette.primary,
+        0xFF5146D8.toInt()
     )
     "Reopened" -> StatusStyle(
         "Reopened",
-        LokifyColors.RoseDark,
-        LokifyColors.RoseSoft,
-        LokifyColors.RoseBorder,
-        LokifyColors.Rose,
-        0xFFEF4444.toInt()
+        palette.errorText,
+        palette.errorSoft,
+        palette.errorBorder,
+        palette.error,
+        0xFFE56A73.toInt()
     )
     else -> StatusStyle(
         "Open",
-        LokifyColors.TextSecondary,
-        LokifyColors.BgSecondary,
-        Color(0xFFCBD5E1),
-        LokifyColors.TextMuted,
-        0xFF64748B.toInt()
+        palette.secondaryText,
+        palette.bgSecondary,
+        palette.border,
+        palette.mutedText,
+        if (palette == DarkLokifyPalette) 0xFF8992A6.toInt() else 0xFF778091.toInt()
     )
 }
 

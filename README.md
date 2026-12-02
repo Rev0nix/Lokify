@@ -10,7 +10,7 @@
 
 ## Key Features
 
-- **Modern Light Civic UI:** Crisp off-white surfaces (`#F8FAFC`), elevated white cards (`#FFFFFF`), Indigo (`#4F46E5`) primary actions, and Emerald (`#10B981`) resolution highlights across every screen.
+- **Violet & Lavender Civic UI (Light & Dark Modes):** Crisp `#F8F9FC` light surfaces & `#10131D` dark mode cards, `#5146D8` / `#8B82FF` violet accents, bundled `Inter` typography, and persisted theme switching inside Profile Settings.
 - **Native Google Sign-In & Role Auth:**
   - **Google One-Tap & Account Chooser Bottom Sheet:** Discovers Google accounts on the Android device (`GoogleSignIn` + `AccountManager`) with one-tap login, real profile avatars, and "Use another account" support.
   - **Citizen Email & Ward Officer Login:** Direct citizen email authentication and municipal Ward Officer access for status management and CSV export.

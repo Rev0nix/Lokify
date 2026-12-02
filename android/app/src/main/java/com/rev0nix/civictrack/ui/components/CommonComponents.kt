@@ -83,7 +83,7 @@ import com.rev0nix.civictrack.model.buildAvatarUrl
 import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.model.getStatusStyle
 import com.rev0nix.civictrack.model.stableAccountHashId
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 
 @Composable
 fun LokifyLogo(
@@ -91,17 +91,18 @@ fun LokifyLogo(
     cornerRadius: Dp = 14.dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LokifyTheme.colors
     Box(
         modifier = modifier
             .size(size)
-            .shadow(4.dp, RoundedCornerShape(cornerRadius), ambientColor = LokifyColors.PrimaryIndigo)
+            .shadow(4.dp, RoundedCornerShape(cornerRadius), ambientColor = colors.primary)
             .clip(RoundedCornerShape(cornerRadius))
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF6366F1), LokifyColors.PrimaryIndigo, LokifyColors.PrimaryIndigoDark)
+                    listOf(Color(0xFF7569ED), Color(0xFF5146D8), Color(0xFF3E34B5))
                 )
             )
-            .border(1.dp, Color(0x80818CF8), RoundedCornerShape(cornerRadius)),
+            .border(1.dp, Color(0x66A59EFF), RoundedCornerShape(cornerRadius)),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(size * 0.78f)) {
@@ -110,21 +111,19 @@ fun LokifyLogo(
             val cx = w / 2f
             val cy = h * 0.43f
 
-            // Radar rings
             drawCircle(
-                color = Color(0x66C7D2FE),
+                color = Color(0x55D5D9FF),
                 radius = w * 0.34f,
                 center = Offset(cx, cy),
                 style = Stroke(width = w * 0.025f)
             )
             drawCircle(
-                color = Color(0x88E0E7FF),
+                color = Color(0x88EEF0FF),
                 radius = w * 0.25f,
                 center = Offset(cx, cy),
                 style = Stroke(width = w * 0.02f)
             )
 
-            // Geo-pin shape
             val pinPath = Path().apply {
                 val r = w * 0.23f
                 moveTo(cx, cy - r)
@@ -136,14 +135,12 @@ fun LokifyLogo(
             }
             drawPath(pinPath, color = Color.White)
 
-            // Inner indigo circle & emerald beacon dot
             drawCircle(color = Color(0xFF312E81), radius = w * 0.11f, center = Offset(cx, cy))
-            drawCircle(color = LokifyColors.SecondaryEmerald, radius = w * 0.058f, center = Offset(cx, cy))
+            drawCircle(color = Color(0xFF20B486), radius = w * 0.058f, center = Offset(cx, cy))
             drawCircle(color = Color.White, radius = w * 0.022f, center = Offset(cx, cy))
 
-            // Base pulse ellipse
             drawOval(
-                color = Color(0xDD34D399),
+                color = Color(0xDD20B486),
                 topLeft = Offset(cx - w * 0.16f, h * 0.85f),
                 size = Size(w * 0.32f, h * 0.075f),
                 style = Stroke(width = w * 0.025f)
@@ -208,10 +205,11 @@ fun GoogleGLogo(modifier: Modifier = Modifier.size(20.dp)) {
 
 @Composable
 fun StatusBadge(status: String?) {
-    val style = getStatusStyle(status)
+    val colors = LokifyTheme.colors
+    val style = getStatusStyle(status, colors)
     Surface(
         shape = CircleShape,
-        color = style.bgColor.copy(alpha = 0.95f),
+        color = style.bgColor.copy(alpha = 0.96f),
         border = BorderStroke(1.dp, style.borderColor)
     ) {
         Row(
@@ -238,14 +236,15 @@ fun StatusBadge(status: String?) {
 @Composable
 fun PriorityBadge(priority: String?) {
     if (priority.isNullOrBlank()) return
+    val colors = LokifyTheme.colors
     val (bg, border, text) = when (priority) {
-        "Critical", "High" -> Triple(LokifyColors.RoseSoft, LokifyColors.RoseBorder, LokifyColors.RoseDark)
-        "Medium" -> Triple(LokifyColors.AmberSoft, LokifyColors.AmberBorder, Color(0xFFB45309))
-        else -> Triple(LokifyColors.EmeraldSoft, LokifyColors.EmeraldBorder, LokifyColors.EmeraldDark)
+        "Critical", "High" -> Triple(colors.errorSoft, colors.errorBorder, colors.errorText)
+        "Medium" -> Triple(colors.warningSoft, colors.warningBorder, colors.warningText)
+        else -> Triple(colors.successSoft, colors.successBorder, colors.successText)
     }
     Surface(
         shape = CircleShape,
-        color = bg.copy(alpha = 0.95f),
+        color = bg.copy(alpha = 0.96f),
         border = BorderStroke(1.dp, border)
     ) {
         Text(
@@ -266,8 +265,9 @@ fun MobileTopHeader(
     onRefreshLocation: () -> Unit,
     onOpenAlerts: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
-        color = Color.White.copy(alpha = 0.96f),
+        color = colors.cardBg,
         tonalElevation = 0.dp,
         shadowElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
@@ -277,35 +277,35 @@ fun MobileTopHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    LokifyLogo(size = 28.dp, cornerRadius = 8.dp)
+                    LokifyLogo(size = 30.dp, cornerRadius = 9.dp)
                     Text(
                         text = "Lokify",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = LokifyColors.TextPrimary
+                        color = colors.primaryText
                     )
                     Box(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(LokifyColors.SecondaryEmerald)
+                            .background(colors.success)
                     )
                 }
 
-                // GPS Locality Pill
+                // Responsive GPS Locality Pill
                 val (pillBg, pillBorder, pillText) = when (locationState) {
-                    LocationUiState.LOCATING -> Triple(LokifyColors.BgSecondary, LokifyColors.BorderSubtle, LokifyColors.TextMuted)
-                    LocationUiState.PERMISSION_DENIED -> Triple(LokifyColors.RoseSoft, LokifyColors.RoseBorder, LokifyColors.RoseDark)
-                    LocationUiState.UNAVAILABLE -> Triple(LokifyColors.AmberSoft, LokifyColors.AmberBorder, Color(0xFFB45309))
-                    LocationUiState.FOUND -> Triple(LokifyColors.PrimaryIndigoSoft, LokifyColors.PrimaryIndigoBorder, LokifyColors.PrimaryIndigoDark)
+                    LocationUiState.LOCATING -> Triple(colors.bgSecondary, colors.border, colors.secondaryText)
+                    LocationUiState.PERMISSION_DENIED -> Triple(colors.errorSoft, colors.errorBorder, colors.errorText)
+                    LocationUiState.UNAVAILABLE -> Triple(colors.warningSoft, colors.warningBorder, colors.warningText)
+                    LocationUiState.FOUND -> Triple(colors.lightLavender, colors.lavenderBorder, colors.primary)
                 }
 
                 Surface(
@@ -313,12 +313,12 @@ fun MobileTopHeader(
                     color = pillBg,
                     border = BorderStroke(1.dp, pillBorder),
                     modifier = Modifier
-                        .width(175.dp)
+                        .weight(1f)
                         .clip(CircleShape)
                         .clickable { onRefreshLocation() }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
@@ -326,19 +326,19 @@ fun MobileTopHeader(
                             LocationUiState.LOCATING -> CircularProgressIndicator(
                                 modifier = Modifier.size(11.dp),
                                 strokeWidth = 1.6.dp,
-                                color = LokifyColors.PrimaryIndigo
+                                color = colors.primary
                             )
                             LocationUiState.PERMISSION_DENIED -> Icon(
                                 Icons.Default.Warning,
                                 contentDescription = null,
-                                tint = LokifyColors.Rose,
+                                tint = colors.error,
                                 modifier = Modifier.size(12.dp)
                             )
                             else -> Icon(
                                 Icons.Default.LocationOn,
                                 contentDescription = null,
                                 tint = pillText,
-                                modifier = Modifier.size(12.dp)
+                                modifier = Modifier.size(13.dp)
                             )
                         }
                         Text(
@@ -358,8 +358,8 @@ fun MobileTopHeader(
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = "Refresh GPS",
-                            tint = pillText.copy(alpha = 0.7f),
-                            modifier = Modifier.size(11.dp)
+                            tint = pillText.copy(alpha = 0.75f),
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }
@@ -368,10 +368,10 @@ fun MobileTopHeader(
                 Box {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = LokifyColors.BgSecondary,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgSecondary,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(36.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onOpenAlerts() }
                     ) {
@@ -379,8 +379,8 @@ fun MobileTopHeader(
                             Icon(
                                 Icons.Default.Notifications,
                                 contentDescription = "Alerts",
-                                tint = LokifyColors.TextSecondary,
-                                modifier = Modifier.size(16.dp)
+                                tint = colors.secondaryText,
+                                modifier = Modifier.size(17.dp)
                             )
                         }
                     }
@@ -391,8 +391,8 @@ fun MobileTopHeader(
                                 .offset(x = 3.dp, y = (-3).dp)
                                 .size(16.dp)
                                 .clip(CircleShape)
-                                .background(LokifyColors.Rose)
-                                .border(1.5.dp, Color.White, CircleShape),
+                                .background(colors.error)
+                                .border(1.5.dp, colors.cardBg, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -405,7 +405,7 @@ fun MobileTopHeader(
                     }
                 }
             }
-            HorizontalDivider(color = LokifyColors.BorderSubtle)
+            HorizontalDivider(color = colors.border)
         }
     }
 }
@@ -416,18 +416,19 @@ fun LokifyBottomNav(
     onTabChange: (String) -> Unit,
     onOpenReport: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
-        color = Color.White.copy(alpha = 0.98f),
+        color = colors.cardBg,
         shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
-            HorizontalDivider(color = LokifyColors.BorderSubtle)
+            HorizontalDivider(color = colors.border)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceAround
             ) {
@@ -446,19 +447,19 @@ fun LokifyBottomNav(
                     onClick = { onTabChange("map") }
                 )
 
-                // Center Report FAB
+                // Prominent Center Report FAB
                 Box(
                     modifier = Modifier
                         .offset(y = (-8).dp)
-                        .size(48.dp)
-                        .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = LokifyColors.PrimaryIndigo)
+                        .size(50.dp)
+                        .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = colors.primary)
                         .clip(RoundedCornerShape(16.dp))
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF6366F1), LokifyColors.PrimaryIndigoDark)
+                                listOf(colors.secondary, colors.primary)
                             )
                         )
-                        .border(2.dp, LokifyColors.BgMain, RoundedCornerShape(16.dp))
+                        .border(2.dp, colors.bgMain, RoundedCornerShape(16.dp))
                         .clickable { onOpenReport() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -466,7 +467,7 @@ fun LokifyBottomNav(
                         Icons.Default.Add,
                         contentDescription = "Report an Issue",
                         tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(25.dp)
                     )
                 }
 
@@ -499,7 +500,8 @@ private fun NavTabItem(
     showOnlineDot: Boolean = false,
     onClick: () -> Unit
 ) {
-    val tint = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted
+    val colors = LokifyTheme.colors
+    val tint = if (selected) colors.primary else colors.mutedText
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
@@ -520,8 +522,8 @@ private fun NavTabItem(
                         .align(Alignment.TopEnd)
                         .size(7.dp)
                         .clip(CircleShape)
-                        .background(LokifyColors.SecondaryEmerald)
-                        .border(1.5.dp, Color.White, CircleShape)
+                        .background(colors.success)
+                        .border(1.5.dp, colors.cardBg, CircleShape)
                 )
             }
         }
@@ -536,11 +538,11 @@ private fun NavTabItem(
 }
 
 private val AVATAR_PALETTE = listOf(
-    Color(0xFF4F46E5),
-    Color(0xFF059669),
+    Color(0xFF5146D8),
+    Color(0xFF20B486),
     Color(0xFF0284C7),
-    Color(0xFF7C3AED),
-    Color(0xFFD97706)
+    Color(0xFF7569ED),
+    Color(0xFFEAB64B)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -551,6 +553,7 @@ fun GoogleAccountChooserBottomSheet(
     onSelectAccount: (GoogleAccountItem) -> Unit,
     onOpenDevicePicker: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedEmail by remember { mutableStateOf<String?>(null) }
     var isAddingAnother by remember { mutableStateOf(false) }
@@ -560,7 +563,7 @@ fun GoogleAccountChooserBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color.White,
+        containerColor = colors.cardBg,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -569,7 +572,6 @@ fun GoogleAccountChooserBottomSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp)
         ) {
-            // Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -581,8 +583,8 @@ fun GoogleAccountChooserBottomSheet(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = LokifyColors.BgMain,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgMain,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier.size(30.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -593,13 +595,13 @@ fun GoogleAccountChooserBottomSheet(
                         text = "Sign in with Google",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = LokifyColors.TextPrimary
+                        color = colors.primaryText
                     )
                 }
 
                 Surface(
                     shape = CircleShape,
-                    color = LokifyColors.BgSecondary,
+                    color = colors.bgSecondary,
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
@@ -609,7 +611,7 @@ fun GoogleAccountChooserBottomSheet(
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "Close",
-                            tint = LokifyColors.TextSecondary,
+                            tint = colors.secondaryText,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -617,10 +619,9 @@ fun GoogleAccountChooserBottomSheet(
             }
 
             Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = LokifyColors.BgSecondary)
+            HorizontalDivider(color = colors.border)
             Spacer(Modifier.height(14.dp))
 
-            // App Context
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -631,12 +632,12 @@ fun GoogleAccountChooserBottomSheet(
                         text = "Choose an account",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = LokifyColors.TextPrimary
+                        color = colors.primaryText
                     )
                     Text(
                         text = "to continue to Lokify",
                         fontSize = 12.sp,
-                        color = LokifyColors.TextSecondary
+                        color = colors.secondaryText
                     )
                 }
             }
@@ -660,10 +661,10 @@ fun GoogleAccountChooserBottomSheet(
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isSelected) LokifyColors.PrimaryIndigoSoft else Color.White,
+                        color = if (isSelected) colors.lightLavender else colors.cardBg,
                         border = BorderStroke(
                             1.dp,
-                            if (isSelected) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+                            if (isSelected) colors.primary else colors.border
                         ),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -691,7 +692,7 @@ fun GoogleAccountChooserBottomSheet(
                                         modifier = Modifier
                                             .size(40.dp)
                                             .clip(CircleShape)
-                                            .border(1.dp, LokifyColors.BorderSubtle, CircleShape)
+                                            .border(1.dp, colors.border, CircleShape)
                                     )
                                 } else {
                                     Box(
@@ -715,14 +716,14 @@ fun GoogleAccountChooserBottomSheet(
                                         text = acc.displayName,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = LokifyColors.TextPrimary,
+                                        color = colors.primaryText,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = acc.email,
                                         fontSize = 12.sp,
-                                        color = LokifyColors.TextMuted,
+                                        color = colors.secondaryText,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -734,7 +735,7 @@ fun GoogleAccountChooserBottomSheet(
                                     modifier = Modifier
                                         .size(24.dp)
                                         .clip(CircleShape)
-                                        .background(LokifyColors.PrimaryIndigo),
+                                        .background(colors.primary),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
@@ -747,11 +748,11 @@ fun GoogleAccountChooserBottomSheet(
                             } else {
                                 Surface(
                                     shape = CircleShape,
-                                    color = LokifyColors.PrimaryIndigoSoft
+                                    color = colors.lightLavender
                                 ) {
                                     Text(
                                         text = "Continue",
-                                        color = LokifyColors.PrimaryIndigo,
+                                        color = colors.primary,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -762,12 +763,11 @@ fun GoogleAccountChooserBottomSheet(
                     }
                 }
 
-                // Native Android System Google Account Chooser
                 item {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = LokifyColors.BgMain,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgMain,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
@@ -782,13 +782,13 @@ fun GoogleAccountChooserBottomSheet(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(LokifyColors.PrimaryIndigoSoft),
+                                    .background(colors.lightLavender),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Default.Smartphone,
                                     contentDescription = null,
-                                    tint = LokifyColors.PrimaryIndigo,
+                                    tint = colors.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -801,25 +801,24 @@ fun GoogleAccountChooserBottomSheet(
                                     },
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = LokifyColors.TextPrimary
+                                    color = colors.primaryText
                                 )
                                 Text(
                                     text = "Opens Android system Google account selector",
                                     fontSize = 11.sp,
-                                    color = LokifyColors.TextMuted
+                                    color = colors.secondaryText
                                 )
                             }
                         }
                     }
                 }
 
-                // Use another account inline input
                 item {
                     if (!isAddingAnother) {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = Color.White,
-                            border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                            color = colors.cardBg,
+                            border = BorderStroke(1.dp, colors.border),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
@@ -834,13 +833,13 @@ fun GoogleAccountChooserBottomSheet(
                                     modifier = Modifier
                                         .size(40.dp)
                                         .clip(CircleShape)
-                                        .background(LokifyColors.BgSecondary),
+                                        .background(colors.bgSecondary),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = LokifyColors.TextSecondary,
+                                        tint = colors.secondaryText,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -849,12 +848,12 @@ fun GoogleAccountChooserBottomSheet(
                                         text = "Use another account",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = LokifyColors.TextPrimary
+                                        color = colors.primaryText
                                     )
                                     Text(
                                         text = "Enter a Gmail or Google Workspace address",
                                         fontSize = 11.sp,
-                                        color = LokifyColors.TextMuted
+                                        color = colors.secondaryText
                                     )
                                 }
                             }
@@ -862,8 +861,8 @@ fun GoogleAccountChooserBottomSheet(
                     } else {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = LokifyColors.BgMain,
-                            border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                            color = colors.bgMain,
+                            border = BorderStroke(1.dp, colors.border),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -874,7 +873,7 @@ fun GoogleAccountChooserBottomSheet(
                                     text = "Add Google Account",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = LokifyColors.TextPrimary
+                                    color = colors.primaryText
                                 )
                                 OutlinedTextField(
                                     value = customEmail,
@@ -882,14 +881,16 @@ fun GoogleAccountChooserBottomSheet(
                                         customEmail = it
                                         customError = ""
                                     },
-                                    placeholder = { Text("name@gmail.com", fontSize = 12.sp) },
+                                    placeholder = { Text("name@gmail.com", fontSize = 12.sp, color = colors.secondaryText) },
                                     singleLine = true,
                                     shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = LokifyColors.PrimaryIndigo,
-                                        unfocusedBorderColor = LokifyColors.BorderSubtle,
-                                        focusedContainerColor = Color.White,
-                                        unfocusedContainerColor = Color.White
+                                        focusedBorderColor = colors.primary,
+                                        unfocusedBorderColor = colors.border,
+                                        focusedContainerColor = colors.cardBg,
+                                        unfocusedContainerColor = colors.cardBg,
+                                        focusedTextColor = colors.primaryText,
+                                        unfocusedTextColor = colors.primaryText
                                     ),
                                     modifier = Modifier.fillMaxWidth()
                                 )
@@ -897,7 +898,7 @@ fun GoogleAccountChooserBottomSheet(
                                     Text(
                                         text = customError,
                                         fontSize = 11.sp,
-                                        color = LokifyColors.RoseDark,
+                                        color = colors.errorText,
                                         fontWeight = FontWeight.Medium
                                     )
                                 }
@@ -910,7 +911,7 @@ fun GoogleAccountChooserBottomSheet(
                                         customEmail = ""
                                         customError = ""
                                     }) {
-                                        Text("Cancel", color = LokifyColors.TextSecondary, fontSize = 12.sp)
+                                        Text("Cancel", color = colors.secondaryText, fontSize = 12.sp)
                                     }
                                     Spacer(Modifier.width(8.dp))
                                     Button(
@@ -932,10 +933,10 @@ fun GoogleAccountChooserBottomSheet(
                                             }
                                         },
                                         shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
                                     ) {
-                                        Text("Continue", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Continue", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                                     }
                                 }
                             }
@@ -945,7 +946,7 @@ fun GoogleAccountChooserBottomSheet(
             }
 
             Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = LokifyColors.BgSecondary)
+            HorizontalDivider(color = colors.border)
             Spacer(Modifier.height(10.dp))
 
             Row(
@@ -956,14 +957,14 @@ fun GoogleAccountChooserBottomSheet(
                 Icon(
                     Icons.Default.Shield,
                     contentDescription = null,
-                    tint = LokifyColors.SecondaryEmerald,
+                    tint = colors.success,
                     modifier = Modifier.size(13.dp)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = "Google shares your name, email, and avatar with Lokify.",
                     fontSize = 11.sp,
-                    color = LokifyColors.TextMuted
+                    color = colors.secondaryText
                 )
             }
         }

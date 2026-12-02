@@ -61,6 +61,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.rev0nix.civictrack.BuildConfig
 import com.rev0nix.civictrack.model.CivicIssue
 import com.rev0nix.civictrack.model.MapLayerType
 import com.rev0nix.civictrack.model.formatIssueId
@@ -68,7 +72,7 @@ import com.rev0nix.civictrack.model.getCategoryName
 import com.rev0nix.civictrack.model.getRelativeTime
 import com.rev0nix.civictrack.model.getStatusStyle
 import com.rev0nix.civictrack.services.NativeLocationService
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.StatusBadge
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
@@ -77,10 +81,12 @@ import org.osmdroid.tileprovider.tilesource.OnlineTileSourceBase
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.util.MapTileIndex
+import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
+import java.io.File
 
 private val ESRI_SATELLITE_SOURCE = object : OnlineTileSourceBase(
     "EsriWorldImagery",
@@ -96,7 +102,7 @@ private val ESRI_SATELLITE_SOURCE = object : OnlineTileSourceBase(
 }
 
 private val ESRI_LABELS_SOURCE = object : OnlineTileSourceBase(
-    "EsriLabels",
+    "EsriHybridLabels",
     0, 19, 256, ".png",
     arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/")
 ) {
@@ -119,6 +125,16 @@ private val ESRI_TERRAIN_SOURCE = object : OnlineTileSourceBase(
         val y = MapTileIndex.getY(pMapTileIndex)
         return "${baseUrl}$z/$y/$x"
     }
+}
+
+fun initOsmdroidConfig(context: Context) {
+    val appCtx = context.applicationContext
+    val cfg = Configuration.getInstance()
+    val baseDir = File(appCtx.cacheDir, "osmdroid").apply { mkdirs() }
+    val tileDir = File(baseDir, "tiles").apply { mkdirs() }
+    cfg.osmdroidBasePath = baseDir
+    cfg.osmdroidTileCache = tileDir
+    cfg.userAgentValue = "LokifyAndroid/${BuildConfig.VERSION_NAME} (${appCtx.packageName})"
 }
 
 fun createPinDrawable(context: Context, colorInt: Int, sizePx: Int = 78): Drawable {
@@ -151,7 +167,7 @@ fun createPinDrawable(context: Context, colorInt: Int, sizePx: Int = 78): Drawab
     canvas.drawPath(path, strokePaint)
 
     val innerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#0F172A")
+        color = android.graphics.Color.parseColor("#171A2B")
         style = Paint.Style.FILL
     }
     canvas.drawCircle(cx, cy, r * 0.48f, innerPaint)
@@ -166,13 +182,13 @@ fun createPinDrawable(context: Context, colorInt: Int, sizePx: Int = 78): Drawab
 }
 
 fun createUserLocationDrawable(context: Context): Drawable {
-    val sizePx = 44
+    val sizePx = 46
     val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bmp)
     val c = sizePx / 2f
 
     val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.argb(65, 79, 70, 229)
+        color = android.graphics.Color.argb(72, 81, 70, 216)
         style = Paint.Style.FILL
     }
     val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -180,7 +196,7 @@ fun createUserLocationDrawable(context: Context): Drawable {
         style = Paint.Style.FILL
     }
     val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#4F46E5")
+        color = android.graphics.Color.parseColor("#5146D8")
         style = Paint.Style.FILL
     }
     canvas.drawCircle(c, c, sizePx * 0.46f, haloPaint)
@@ -190,11 +206,17 @@ fun createUserLocationDrawable(context: Context): Drawable {
 }
 
 fun applyLayerToMap(context: Context, map: MapView, layer: MapLayerType) {
+    if (map.tag == layer) return
+    map.tag = layer
+
     val overlaysToRemove = map.overlays.filterIsInstance<TilesOverlay>()
     map.overlays.removeAll(overlaysToRemove)
 
     when (layer) {
-        MapLayerType.SATELLITE, MapLayerType.HYBRID -> {
+        MapLayerType.SATELLITE -> {
+            map.setTileSource(ESRI_SATELLITE_SOURCE)
+        }
+        MapLayerType.HYBRID -> {
             map.setTileSource(ESRI_SATELLITE_SOURCE)
             val labelProvider = MapTileProviderBasic(context.applicationContext, ESRI_LABELS_SOURCE)
             val labelOverlay = TilesOverlay(labelProvider, context.applicationContext).apply {
@@ -223,6 +245,9 @@ fun CivicMapView(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val colors = LokifyTheme.colors
+
     var activeLayer by remember { mutableStateOf(initialLayer) }
     var isLayerSheetOpen by remember { mutableStateOf(false) }
     var selectedPinIssue by remember { mutableStateOf<CivicIssue?>(null) }
@@ -231,20 +256,32 @@ fun CivicMapView(
     val centerLat = userLat ?: 12.9716
     val centerLng = userLng ?: 77.5946
 
-    DisposableEffect(context) {
-        Configuration.getInstance().userAgentValue = context.packageName
-        onDispose { }
+    DisposableEffect(lifecycleOwner, mapViewRef) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> mapViewRef?.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapViewRef?.onPause()
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
     }
 
-    Box(modifier = modifier.background(LokifyColors.BgSecondary)) {
+    Box(modifier = modifier.background(colors.bgSecondary)) {
         AndroidView(
             factory = { ctx ->
+                initOsmdroidConfig(ctx)
                 MapView(ctx).apply {
                     setMultiTouchControls(true)
-                    setBuiltInZoomControls(false)
-                    controller.setZoom(14.5)
+                    isTilesScaledToDpi = true
+                    zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+                    controller.setZoom(15.0)
                     controller.setCenter(GeoPoint(centerLat, centerLng))
                     applyLayerToMap(ctx, this, activeLayer)
+                    onResume()
                     mapViewRef = this
                 }
             },
@@ -253,7 +290,6 @@ fun CivicMapView(
                 val nonTileOverlays = map.overlays.filter { it !is TilesOverlay }
                 map.overlays.removeAll(nonTileOverlays)
 
-                // Tap empty map to dismiss card
                 map.overlays.add(
                     MapEventsOverlay(object : MapEventsReceiver {
                         override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
@@ -265,7 +301,6 @@ fun CivicMapView(
                     })
                 )
 
-                // User marker
                 if (userLat != null && userLng != null) {
                     val userMarker = Marker(map).apply {
                         position = GeoPoint(userLat, userLng)
@@ -276,11 +311,10 @@ fun CivicMapView(
                     map.overlays.add(userMarker)
                 }
 
-                // Issue markers
                 for (issue in issues) {
                     val lat = issue.latitude ?: continue
                     val lng = issue.longitude ?: continue
-                    val statusStyle = getStatusStyle(issue.status)
+                    val statusStyle = getStatusStyle(issue.status, colors)
                     val marker = Marker(map).apply {
                         position = GeoPoint(lat, lng)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
@@ -306,15 +340,16 @@ fun CivicMapView(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             MapControlButton(
                 icon = Icons.Default.Explore,
-                contentDescription = "Reset View",
+                contentDescription = "Reset Orientation",
                 onClick = {
+                    mapViewRef?.mapOrientation = 0f
                     mapViewRef?.controller?.animateTo(GeoPoint(centerLat, centerLng))
-                    mapViewRef?.controller?.setZoom(14.5)
+                    mapViewRef?.controller?.setZoom(15.0)
                 }
             )
             MapControlButton(
@@ -329,10 +364,10 @@ fun CivicMapView(
                 onClick = {
                     onRefreshLocation()
                     mapViewRef?.controller?.animateTo(GeoPoint(centerLat, centerLng))
-                    mapViewRef?.controller?.setZoom(15.5)
+                    mapViewRef?.controller?.setZoom(16.0)
                 }
             )
-            HorizontalDivider(modifier = Modifier.width(20.dp), color = LokifyColors.BorderSubtle)
+            HorizontalDivider(modifier = Modifier.width(22.dp), color = colors.border)
             MapControlButton(
                 icon = Icons.Default.Add,
                 contentDescription = "Zoom In",
@@ -349,9 +384,9 @@ fun CivicMapView(
         val pinIssue = selectedPinIssue
         if (pinIssue != null) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = Color.White.copy(alpha = 0.97f),
-                border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                shape = RoundedCornerShape(22.dp),
+                color = colors.cardBg.copy(alpha = 0.97f),
+                border = BorderStroke(1.dp, colors.border),
                 shadowElevation = 10.dp,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -373,14 +408,14 @@ fun CivicMapView(
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = LokifyColors.PrimaryIndigoSoft
+                                color = colors.lightLavender
                             ) {
                                 Text(
                                     text = formatIssueId(pinIssue.id),
                                     fontFamily = FontFamily.Monospace,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp,
-                                    color = LokifyColors.PrimaryIndigo,
+                                    color = colors.primary,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
@@ -388,7 +423,7 @@ fun CivicMapView(
                                 text = getCategoryName(pinIssue.categoryId),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = LokifyColors.TextSecondary
+                                color = colors.secondaryText
                             )
                         }
 
@@ -400,7 +435,7 @@ fun CivicMapView(
                             Icon(
                                 Icons.Default.Close,
                                 contentDescription = "Close",
-                                tint = LokifyColors.TextMuted,
+                                tint = colors.mutedText,
                                 modifier = Modifier
                                     .size(20.dp)
                                     .clip(CircleShape)
@@ -413,7 +448,7 @@ fun CivicMapView(
                         text = pinIssue.title,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = LokifyColors.TextPrimary,
+                        color = colors.primaryText,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -430,7 +465,7 @@ fun CivicMapView(
                             Icon(
                                 Icons.Default.LocationOn,
                                 contentDescription = null,
-                                tint = LokifyColors.PrimaryIndigo,
+                                tint = colors.primary,
                                 modifier = Modifier.size(13.dp)
                             )
                             Text(
@@ -440,7 +475,7 @@ fun CivicMapView(
                                     pinIssue.longitude
                                 ),
                                 fontSize = 11.sp,
-                                color = LokifyColors.TextMuted,
+                                color = colors.secondaryText,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -453,13 +488,13 @@ fun CivicMapView(
                                 Icon(
                                     Icons.Default.Schedule,
                                     contentDescription = null,
-                                    tint = LokifyColors.TextMuted,
+                                    tint = colors.secondaryText,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
                                     text = getRelativeTime(pinIssue.createdAt),
                                     fontSize = 11.sp,
-                                    color = LokifyColors.TextMuted
+                                    color = colors.secondaryText
                                 )
                             }
                         }
@@ -468,13 +503,13 @@ fun CivicMapView(
                     Button(
                         onClick = { onSelectIssue(pinIssue) },
                         shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
                         contentPadding = PaddingValues(vertical = 11.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("View Full Issue Details", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text("View Full Issue Details", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                         Spacer(Modifier.width(6.dp))
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
                     }
                 }
             }
@@ -486,14 +521,14 @@ fun CivicMapView(
         ModalBottomSheet(
             onDismissRequest = { isLayerSheetOpen = false },
             sheetState = sheetState,
-            containerColor = Color.White,
+            containerColor = colors.cardBg,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 26.dp),
+                    .padding(bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(
@@ -505,24 +540,24 @@ fun CivicMapView(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.Layers, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(18.dp))
-                        Text("Select Map Layer", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                        Icon(Icons.Default.Layers, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                        Text("Select Map Layer", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
                     }
                     Surface(
                         shape = CircleShape,
-                        color = LokifyColors.BgSecondary,
+                        color = colors.bgSecondary,
                         modifier = Modifier
                             .size(30.dp)
                             .clip(CircleShape)
                             .clickable { isLayerSheetOpen = false }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Close, contentDescription = null, tint = LokifyColors.TextSecondary, modifier = Modifier.size(15.dp))
+                            Icon(Icons.Default.Close, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(15.dp))
                         }
                     }
                 }
 
-                HorizontalDivider(color = LokifyColors.BgSecondary)
+                HorizontalDivider(color = colors.border)
 
                 val layers = MapLayerType.entries
                 for (rowIdx in layers.indices step 2) {
@@ -535,10 +570,10 @@ fun CivicMapView(
                             val isSelected = activeLayer == layer
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
-                                color = if (isSelected) LokifyColors.PrimaryIndigoSoft else LokifyColors.BgMain,
+                                color = if (isSelected) colors.lightLavender else colors.bgMain,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (isSelected) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+                                    if (isSelected) colors.primary else colors.border
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
@@ -563,14 +598,14 @@ fun CivicMapView(
                                     ) {
                                         Surface(
                                             shape = RoundedCornerShape(6.dp),
-                                            color = if (isSelected) LokifyColors.PrimaryIndigo else Color.White,
-                                            border = if (isSelected) null else BorderStroke(1.dp, LokifyColors.BorderSubtle)
+                                            color = if (isSelected) colors.primary else colors.cardBg,
+                                            border = if (isSelected) null else BorderStroke(1.dp, colors.border)
                                         ) {
                                             Text(
                                                 text = layer.badge,
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isSelected) Color.White else LokifyColors.TextSecondary,
+                                                color = if (isSelected) Color.White else colors.secondaryText,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
@@ -579,7 +614,7 @@ fun CivicMapView(
                                                 modifier = Modifier
                                                     .size(18.dp)
                                                     .clip(CircleShape)
-                                                    .background(LokifyColors.PrimaryIndigo),
+                                                    .background(colors.primary),
                                                 contentAlignment = Alignment.Center
                                             ) {
                                                 Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(11.dp))
@@ -591,12 +626,12 @@ fun CivicMapView(
                                             text = layer.displayName,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isSelected) LokifyColors.PrimaryIndigoDark else LokifyColors.TextPrimary
+                                            color = if (isSelected) colors.primary else colors.primaryText
                                         )
                                         Text(
                                             text = layer.subtitle,
                                             fontSize = 10.sp,
-                                            color = LokifyColors.TextMuted,
+                                            color = colors.secondaryText,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -618,25 +653,26 @@ private fun MapControlButton(
     highlighted: Boolean = false,
     onClick: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (highlighted) LokifyColors.PrimaryIndigo else Color.White.copy(alpha = 0.96f),
+        shape = RoundedCornerShape(13.dp),
+        color = if (highlighted) colors.primary else colors.cardBg.copy(alpha = 0.96f),
         border = BorderStroke(
             1.dp,
-            if (highlighted) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+            if (highlighted) colors.primary else colors.border
         ),
         shadowElevation = 4.dp,
         modifier = Modifier
-            .size(36.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .size(40.dp)
+            .clip(RoundedCornerShape(13.dp))
             .clickable { onClick() }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (highlighted) Color.White else LokifyColors.TextSecondary,
-                modifier = Modifier.size(17.dp)
+                tint = if (highlighted) Color.White else colors.secondaryText,
+                modifier = Modifier.size(18.dp)
             )
         }
     }

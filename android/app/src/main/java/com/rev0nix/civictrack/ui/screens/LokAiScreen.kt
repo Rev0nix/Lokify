@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,12 +26,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
@@ -61,7 +62,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.model.CivicIssue
+import com.rev0nix.civictrack.model.formatIssueId
+import com.rev0nix.civictrack.theme.LokifyTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -80,16 +83,23 @@ private val QUICK_PROMPTS = listOf(
     QuickPrompt("How is garbage clearance prioritized?", Icons.Default.Delete),
     QuickPrompt("Municipal resolution timelines (SLA)", Icons.Default.Schedule),
     QuickPrompt("How do I track my submitted issues?", Icons.Default.VerifiedUser),
-    QuickPrompt("ಕನ್ನಡದಲ್ಲಿ ಮಾಹಿತಿ ನೀಡಿ (Help in Kannada)", Icons.Default.Help)
+    QuickPrompt("ಕನ್ನಡದಲ್ಲಿ ಮಾಹಿತಿ ನೀಡಿ (Help in Kannada)", Icons.AutoMirrored.Filled.Help)
 )
 
 @Composable
-fun LokAiScreen(onOpenReport: () -> Unit) {
+fun LokAiScreen(
+    issues: List<CivicIssue>,
+    currentUserEmail: String,
+    currentDeviceId: String,
+    currentLocality: String,
+    onOpenReport: () -> Unit
+) {
+    val colors = LokifyTheme.colors
     val messages = remember {
         mutableStateListOf(
             ChatMsg(
                 isUser = false,
-                text = "Hey, I am Lok! 👋 Welcome to your municipal assistant in Lokify. Ask me anything about filing complaints, resolution timelines, or tracking your civic issues."
+                text = "Hey, I am Lok! 👋 Welcome to your municipal assistant in Lokify. Ask me anything about filing complaints, live neighborhood stats, resolution timelines, or tracking your civic issues."
             )
         )
     }
@@ -106,7 +116,26 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
 
     fun generateReply(query: String): Pair<String, Boolean> {
         val q = query.lowercase()
+        val myIssues = issues.filter {
+            it.deviceId == currentDeviceId ||
+                it.userEmail.equals(currentUserEmail, ignoreCase = true)
+        }
+        val openTotal = issues.count { it.status == "Open" || it.status == "Submitted" }
+        val activeTotal = issues.count { it.status == "In Progress" }
+        val resolvedTotal = issues.count { it.status == "Resolved" }
+
         return when {
+            q.contains("track") || q.contains("status") || q.contains("my issues") || q.contains("ಸ್ಥಿತಿ") -> {
+                if (myIssues.isEmpty()) {
+                    "You currently have 0 submitted reports linked to this account/device.\n\nOnce you submit a report, you can track its live progress under Profile → My Reports through:\n1. Reported\n2. Acknowledged\n3. In Progress\n4. Resolved" to true
+                } else {
+                    val latest = myIssues.first()
+                    "You have ${myIssues.size} report(s) in Lokify.\n\nLatest report: ${formatIssueId(latest.id)} — \"${latest.title}\" (Status: ${latest.status}).\n\nOpen Profile → My Reports anytime to view full timelines." to false
+                }
+            }
+            q.contains("summary") || q.contains("feed") || q.contains("area") || q.contains("count") -> {
+                "Live summary for $currentLocality:\n• Total reports: ${issues.size}\n• Open: $openTotal\n• In Progress: $activeTotal\n• Resolved: $resolvedTotal" to (issues.isEmpty())
+            }
             q.contains("pothole") || q.contains("road") || q.contains("ಗುಂಡಿ") || q.contains("ರಸ್ತೆ") ->
                 "Road and pothole hazards are marked as high priority in Lokify. The ward engineering team aims for on-site inspection within 24 hours and cold-mix patch filling within 48 hours.\n\n💡 Tip: Include a photo with clear road landmarks when reporting to accelerate dispatch!" to true
             q.contains("light") || q.contains("streetlight") || q.contains("ದೀಪ") ->
@@ -115,14 +144,12 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                 "Garbage accumulation complaints are dispatched directly to the solid waste management (SWM) supervisor. Routine pickups occur within 24–48 hours." to true
             q.contains("water") || q.contains("drain") || q.contains("sewage") || q.contains("ಚರಂಡಿ") || q.contains("ನೀರು") ->
                 "Water supply leaks and underground drainage blocks are forwarded immediately to the municipal water supply and sewerage board. Burst pipes receive emergency same-day dispatch." to true
-            q.contains("track") || q.contains("status") || q.contains("my issues") || q.contains("ಸ್ಥಿತಿ") ->
-                "You can track the live progress of all your submitted complaints under 'My Reports' in Profile.\n\nEvery issue moves transparently through stages:\n1. Reported\n2. Acknowledged (Verified by Ward Officer)\n3. In Progress (Ground Work Active)\n4. Resolved (Completed & Verified)" to false
             q.contains("kannada") || q.contains("ಕನ್ನಡ") ->
                 "ನಮಸ್ಕಾರ! ನಾನು \"ಲೋಕ್\" (Lok). ಲೋಕಿಫೈ (Lokify) ಆ್ಯಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ ವಾರ್ಡ್‌ನ ಎಲ್ಲಾ ರೀತಿಯ ಸಮಸ್ಯೆಗಳನ್ನು (ರಸ್ತೆ ಗುಂಡಿ, ಬೀದಿ ದೀಪ, ಕಸ, ಒಳಚರಂಡಿ) ಸುಲಭವಾಗಿ ವರದಿ ಮಾಡಬಹುದು.\n\nಹೊಸ ಸಮಸ್ಯೆಯನ್ನು ದಾಖಲಿಸಲು ಕೆಳಗಿನ \"+\" ಬಟನ್ ಒತ್ತಿ, ಫೋಟೋ ಮತ್ತು ಲೊಕೇಶನ್ ಸೇರಿಸಿ ಕಳುಹಿಸಿ!" to true
             q.contains("timeline") || q.contains("sla") || q.contains("time") || q.contains("ಸಮಯ") ->
                 "Standard municipal resolution benchmarks:\n• Potholes & Road Hazards: 24–48 Hours\n• Solid Waste & Garbage: 24–48 Hours\n• Non-functional Streetlights: 48–72 Hours\n• Drainage Clearance: 48–96 Hours\n\nYou will receive updates whenever your report status changes!" to false
             else ->
-                "Hey! I am Lok, and I'm here to help with your municipal queries. You can ask me how to report issues, check resolution timelines, or tap below to post a report right away!" to true
+                "Hey! I am Lok. There are currently ${issues.size} report(s) tracked in $currentLocality ($openTotal open, $activeTotal active, $resolvedTotal fixed).\n\nAsk me about resolution timelines, reporting categories, or your report status!" to true
         }
     }
 
@@ -133,7 +160,7 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
         input = ""
         isTyping = true
         scope.launch {
-            delay(450)
+            delay(350)
             val (replyText, showBtn) = generateReply(clean)
             isTyping = false
             messages.add(ChatMsg(isUser = false, text = replyText, showReportButton = showBtn))
@@ -143,10 +170,10 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LokifyColors.BgMain)
+            .background(colors.bgMain)
+            .imePadding()
     ) {
-        // Header
-        Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -161,9 +188,9 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                     Box {
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
+                                .size(36.dp)
                                 .clip(RoundedCornerShape(11.dp))
-                                .background(LokifyColors.PrimaryIndigo),
+                                .background(colors.primary),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.SmartToy, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -173,8 +200,8 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                                 .align(Alignment.BottomEnd)
                                 .size(10.dp)
                                 .clip(CircleShape)
-                                .background(LokifyColors.SecondaryEmerald)
-                                .border(2.dp, Color.White, CircleShape)
+                                .background(colors.success)
+                                .border(2.dp, colors.cardBg, CircleShape)
                         )
                     }
                     Column {
@@ -182,29 +209,29 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text("Lok Assistant", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = LokifyColors.TextPrimary)
+                            Text("Lok Assistant", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = colors.primaryText)
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = LokifyColors.PrimaryIndigoSoft,
-                                border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder)
+                                color = colors.lightLavender,
+                                border = BorderStroke(1.dp, colors.lavenderBorder)
                             ) {
                                 Text(
                                     "AI",
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = LokifyColors.PrimaryIndigoDark,
+                                    color = colors.primary,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                                 )
                             }
                         }
-                        Text("Online · Civic Guide", fontSize = 10.sp, color = LokifyColors.TextMuted)
+                        Text("Online · Civic Guide", fontSize = 10.sp, color = colors.secondaryText)
                     }
                 }
 
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = LokifyColors.BgSecondary,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                    color = colors.bgSecondary,
+                    border = BorderStroke(1.dp, colors.border),
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
                         .clickable {
@@ -222,16 +249,15 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = LokifyColors.TextSecondary, modifier = Modifier.size(12.dp))
-                        Text("Reset", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.TextSecondary)
+                        Icon(Icons.Default.Refresh, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(12.dp))
+                        Text("Reset", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = colors.secondaryText)
                     }
                 }
             }
         }
-        HorizontalDivider(color = LokifyColors.BorderSubtle)
+        HorizontalDivider(color = colors.border)
 
-        // Suggested Queries Scroller
-        Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -244,14 +270,14 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(12.dp))
-                    Text("Quick queries:", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.TextMuted)
+                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(12.dp))
+                    Text("Quick queries:", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = colors.secondaryText)
                 }
                 for (q in QUICK_PROMPTS) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = LokifyColors.BgMain,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgMain,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { sendQuery(q.text) }
@@ -261,16 +287,15 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Icon(q.icon, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(12.dp))
-                            Text(q.text, fontSize = 11.sp, color = LokifyColors.TextSecondary)
+                            Icon(q.icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(12.dp))
+                            Text(q.text, fontSize = 11.sp, color = colors.primaryText)
                         }
                     }
                 }
             }
         }
-        HorizontalDivider(color = LokifyColors.BgSecondary)
+        HorizontalDivider(color = colors.border)
 
-        // Chat Messages
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -288,13 +313,13 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                     if (!msg.isUser) {
                         Box(
                             modifier = Modifier
-                                .size(28.dp)
+                                .size(30.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(Color.White)
-                                .border(1.dp, LokifyColors.BorderSubtle, RoundedCornerShape(10.dp)),
+                                .background(colors.cardBg)
+                                .border(1.dp, colors.border, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.SmartToy, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(15.dp))
+                            Icon(Icons.Default.SmartToy, contentDescription = null, tint = colors.primary, modifier = Modifier.size(15.dp))
                         }
                         Spacer(Modifier.width(8.dp))
                     }
@@ -310,43 +335,43 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                                 bottomStart = 18.dp,
                                 bottomEnd = 18.dp
                             ),
-                            color = if (msg.isUser) LokifyColors.PrimaryIndigo else Color.White,
-                            border = if (msg.isUser) null else BorderStroke(1.dp, LokifyColors.BorderSubtle)
+                            color = if (msg.isUser) colors.primary else colors.cardBg,
+                            border = if (msg.isUser) null else BorderStroke(1.dp, colors.border)
                         ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
+                            Column(modifier = Modifier.padding(13.dp)) {
                                 Text(
                                     text = msg.text,
-                                    fontSize = 12.sp,
-                                    lineHeight = 18.sp,
-                                    color = if (msg.isUser) Color.White else LokifyColors.TextPrimary
+                                    fontSize = 13.sp,
+                                    lineHeight = 19.sp,
+                                    color = if (msg.isUser) Color.White else colors.primaryText
                                 )
                                 if (msg.showReportButton) {
                                     Spacer(Modifier.height(10.dp))
                                     Button(
                                         onClick = onOpenReport,
                                         shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.SecondaryEmerald),
+                                        colors = ButtonDefaults.buttonColors(containerColor = colors.success),
                                         contentPadding = PaddingValues(vertical = 8.dp),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Icon(Icons.Default.AddCircle, contentDescription = null, modifier = Modifier.size(14.dp))
+                                        Icon(Icons.Default.AddCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Report an Issue", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Report an Issue", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                                     }
                                 }
                             }
                         }
-                        Spacer(Modifier.height(3.dp))
-                        Text(msg.timestamp, fontSize = 9.sp, color = LokifyColors.TextMuted)
+                        Spacer(Modifier.height(4.dp))
+                        Text(msg.timestamp, fontSize = 10.sp, color = colors.secondaryText)
                     }
 
                     if (msg.isUser) {
                         Spacer(Modifier.width(8.dp))
                         Box(
                             modifier = Modifier
-                                .size(28.dp)
+                                .size(30.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(LokifyColors.PrimaryIndigo),
+                                .background(colors.primary),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
@@ -359,25 +384,24 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                 item {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle)
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(Icons.Default.SmartToy, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(13.dp))
-                            Text("Lok is typing...", fontSize = 11.sp, color = LokifyColors.TextMuted)
+                            Icon(Icons.Default.SmartToy, contentDescription = null, tint = colors.primary, modifier = Modifier.size(13.dp))
+                            Text("Lok is typing...", fontSize = 11.sp, color = colors.secondaryText)
                         }
                     }
                 }
             }
         }
 
-        // Bottom Input Bar
-        HorizontalDivider(color = LokifyColors.BorderSubtle)
-        Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+        HorizontalDivider(color = colors.border)
+        Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -388,27 +412,29 @@ fun LokAiScreen(onOpenReport: () -> Unit) {
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
-                    placeholder = { Text("Ask a question or request assistance...", fontSize = 12.sp) },
+                    placeholder = { Text("Ask a question or request assistance...", fontSize = 12.sp, color = colors.secondaryText) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = LokifyColors.PrimaryIndigo,
-                        unfocusedBorderColor = LokifyColors.BorderSubtle,
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = LokifyColors.BgMain
+                        focusedBorderColor = colors.primary,
+                        unfocusedBorderColor = colors.border,
+                        focusedContainerColor = colors.cardBg,
+                        unfocusedContainerColor = colors.bgMain,
+                        focusedTextColor = colors.primaryText,
+                        unfocusedTextColor = colors.primaryText
                     ),
                     modifier = Modifier.weight(1f)
                 )
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (input.isNotBlank()) LokifyColors.PrimaryIndigo else LokifyColors.PrimaryIndigo.copy(alpha = 0.4f),
+                    color = if (input.isNotBlank()) colors.primary else colors.primary.copy(alpha = 0.45f),
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(46.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .clickable(enabled = input.isNotBlank()) { sendQuery(input) }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send", tint = Color.White, modifier = Modifier.size(17.dp))
                     }
                 }
             }

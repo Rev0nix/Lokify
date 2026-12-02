@@ -1,15 +1,16 @@
 {
-  "version": "2.0.0",
-  "versionCode": 20000,
-  "releaseName": "Lokify v2.0.0 – Native Android Light Civic Edition",
-  "releaseDate": "2026-12-01",
-  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.0.0/Lokify.apk",
+  "version": "2.1.0",
+  "versionCode": 20100,
+  "releaseName": "Lokify v2.1.0 – Violet Civic UI & Dark Mode",
+  "releaseDate": "2026-12-02",
+  "downloadUrl": "https://github.com/Rev0nix/civic-tracker/releases/download/v2.1.0/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Pure Native Android Rewrite: Built 100% in Kotlin 2.1 and Jetpack Compose (Material 3) with zero WebView overhead.",
-    "Modern Light Civic UI: Crisp off-white surfaces (#F8FAFC), elevated white cards, Indigo (#4F46E5) primary accents, and Emerald (#10B981) status highlights.",
-    "New Cover & Launcher Artwork: Updated splash cover, launcher icon, and isometric smart-city hero banner.",
-    "Enhanced Google Sign-In: One-Tap quick continue card, Material 3 Google Account Chooser bottom sheet, and native device account discovery."
+    "Complete Violet/Lavender UI/UX Redesign across Feed, Map, Report Issue, Lok AI, and Settings & Profile.",
+    "Added persisted Light Mode and Dark Mode theme switcher inside Profile Settings.",
+    "Bundled Inter font family across all typography styles and improved responsive mobile layout spacing.",
+    "Upgraded Map screen with pure Satellite imagery, Hybrid road-label overlay, Standard street map, and Terrain layers.",
+    "Grounded Lok AI responses in live Supabase report statistics and active neighborhood context."
   ],
   "forceUpdate": false
 }

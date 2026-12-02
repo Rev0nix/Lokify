@@ -21,11 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,7 +49,7 @@ import com.rev0nix.civictrack.model.ActivityAlert
 import com.rev0nix.civictrack.model.formatIssueId
 import com.rev0nix.civictrack.model.getRelativeTime
 import com.rev0nix.civictrack.model.parseIsoTimestampMillis
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import java.util.Calendar
 
 @Composable
@@ -59,6 +60,7 @@ fun AlertsScreen(
     onSelectAlert: (ActivityAlert) -> Unit,
     onBack: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     val unreadCount = alerts.count { !it.read }
 
     val grouped = remember(alerts) {
@@ -87,9 +89,9 @@ fun AlertsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LokifyColors.BgMain)
+            .background(colors.bgMain)
     ) {
-        Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -104,28 +106,44 @@ fun AlertsScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = LokifyColors.BgSecondary,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.bgSecondary,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .size(34.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onBack() }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = LokifyColors.TextSecondary, modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = colors.secondaryText,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
                     Column {
-                        Text("Updates & Alerts", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = LokifyColors.TextPrimary)
-                        Text("Status dispatch notices & municipal actions", fontSize = 11.sp, color = LokifyColors.TextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            "Updates & Alerts",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = colors.primaryText
+                        )
+                        Text(
+                            "Status dispatch notices & municipal actions",
+                            fontSize = 11.sp,
+                            color = colors.mutedText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
 
                 if (unreadCount > 0) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = LokifyColors.PrimaryIndigoSoft,
-                        border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                        color = colors.lightLavender,
+                        border = BorderStroke(1.dp, colors.lavenderBorder),
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onMarkAllRead() }
@@ -135,14 +153,24 @@ fun AlertsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Icon(Icons.Default.DoneAll, contentDescription = null, tint = LokifyColors.PrimaryIndigoDark, modifier = Modifier.size(14.dp))
-                            Text("Mark all read", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigoDark)
+                            Icon(
+                                Icons.Default.DoneAll,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                "Mark all read",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.primary
+                            )
                         }
                     }
                 }
             }
         }
-        HorizontalDivider(color = LokifyColors.BorderSubtle)
+        HorizontalDivider(color = colors.border)
 
         if (alerts.isEmpty()) {
             Box(
@@ -153,8 +181,8 @@ fun AlertsScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -165,18 +193,28 @@ fun AlertsScreen(
                             modifier = Modifier
                                 .size(50.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(LokifyColors.PrimaryIndigoSoft),
+                                .background(colors.lightLavender),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Notifications, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(24.dp))
+                            Icon(
+                                Icons.Default.Notifications,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
                         }
                         Spacer(Modifier.height(12.dp))
-                        Text("No alerts yet", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                        Text(
+                            "No alerts yet",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primaryText
+                        )
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = "Updates regarding your reports and municipal notifications will appear here.",
                             fontSize = 12.sp,
-                            color = LokifyColors.TextMuted,
+                            color = colors.mutedText,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -222,60 +260,63 @@ fun AlertsScreen(
 
 @Composable
 private fun SectionLabel(text: String) {
+    val colors = LokifyTheme.colors
     Text(
         text = text,
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        color = LokifyColors.TextMuted,
+        color = colors.mutedText,
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
     )
 }
+
+private data class AlertVisualStyle(
+    val icon: ImageVector,
+    val bg: Color,
+    val border: Color,
+    val tint: Color
+)
 
 @Composable
 private fun AlertRowCard(
     alert: ActivityAlert,
     onClick: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     val isUnread = !alert.read
-    val (icon, bg, border, tint) = when {
-        alert.status == "Resolved" || alert.type == "resolved" -> listOf(
+    val style = when {
+        alert.status == "Resolved" || alert.type == "resolved" -> AlertVisualStyle(
             Icons.Default.CheckCircle,
-            LokifyColors.EmeraldSoft,
-            LokifyColors.EmeraldBorder,
-            LokifyColors.SecondaryEmerald
+            colors.successSoft,
+            colors.successBorder,
+            colors.success
         )
-        alert.status == "In Progress" || alert.type == "work_started" -> listOf(
+        alert.status == "In Progress" || alert.type == "work_started" -> AlertVisualStyle(
             Icons.Default.Build,
-            LokifyColors.PrimaryIndigoSoft,
-            LokifyColors.PrimaryIndigoBorder,
-            LokifyColors.PrimaryIndigo
+            colors.lightLavender,
+            colors.lavenderBorder,
+            colors.primary
         )
-        alert.type == "reply" -> listOf(
-            Icons.Default.Message,
-            Color(0xFFF5F3FF),
-            Color(0xFFDDD6FE),
-            Color(0xFF7C3AED)
+        alert.type == "reply" -> AlertVisualStyle(
+            Icons.AutoMirrored.Filled.Message,
+            colors.lightLavender,
+            colors.lavenderBorder,
+            colors.secondary
         )
-        else -> listOf(
+        else -> AlertVisualStyle(
             Icons.Default.Info,
-            LokifyColors.BgSecondary,
-            LokifyColors.BorderSubtle,
-            LokifyColors.PrimaryIndigo
+            colors.bgSecondary,
+            colors.border,
+            colors.primary
         )
     }
 
-    @Suppress("UNCHECKED_CAST")
-    val iconVec = icon as androidx.compose.ui.graphics.vector.ImageVector
-    val bgCol = bg as Color
-    val borderCol = border as Color
-    val tintCol = tint as Color
-
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = Color.White,
+        color = colors.cardBg,
         border = BorderStroke(
             1.dp,
-            if (isUnread) LokifyColors.PrimaryIndigoBorder else LokifyColors.BorderSubtle
+            if (isUnread) colors.lavenderBorder else colors.border
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -289,7 +330,7 @@ private fun AlertRowCard(
                         .align(Alignment.TopEnd)
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(LokifyColors.PrimaryIndigo)
+                        .background(colors.primary)
                 )
             }
             Row(
@@ -300,11 +341,11 @@ private fun AlertRowCard(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(bgCol)
-                        .border(1.dp, borderCol, RoundedCornerShape(12.dp)),
+                        .background(style.bg)
+                        .border(1.dp, style.border, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(iconVec, contentDescription = null, tint = tintCol, modifier = Modifier.size(18.dp))
+                    Icon(style.icon, contentDescription = null, tint = style.tint, modifier = Modifier.size(18.dp))
                 }
                 Column(
                     modifier = Modifier
@@ -321,14 +362,14 @@ private fun AlertRowCard(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = LokifyColors.PrimaryIndigo
+                            color = colors.primary
                         )
-                        Text("·", color = LokifyColors.TextMuted)
-                        Icon(Icons.Default.Schedule, contentDescription = null, tint = LokifyColors.TextMuted, modifier = Modifier.size(11.dp))
-                        Text(getRelativeTime(alert.createdAt), fontSize = 11.sp, color = LokifyColors.TextMuted)
+                        Text("·", color = colors.mutedText)
+                        Icon(Icons.Default.Schedule, contentDescription = null, tint = colors.mutedText, modifier = Modifier.size(11.dp))
+                        Text(getRelativeTime(alert.createdAt), fontSize = 11.sp, color = colors.mutedText)
                     }
-                    Text(alert.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
-                    Text(alert.description, fontSize = 12.sp, color = LokifyColors.TextSecondary, lineHeight = 16.sp)
+                    Text(alert.title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+                    Text(alert.description, fontSize = 12.sp, color = colors.secondaryText, lineHeight = 16.sp)
                 }
             }
         }

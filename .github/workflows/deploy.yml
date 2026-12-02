@@ -22,6 +22,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Read Version Metadata
+        id: meta
+        run: |
+          VERSION=$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -42,36 +49,32 @@ jobs:
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
           cd ..
-          cp android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/Lokify.apk
+          mv -f android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/Lokify.apk
 
-      - name: Verify APK Generated
+      - name: Verify Single Release APK Generated
         run: |
           ls -la android/app/build/outputs/apk/release/Lokify.apk
-          ls -la android/app/build/outputs/apk/release/app-release.apk
+          test ! -f android/app/build/outputs/apk/release/app-release.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}
-          name: "Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }} – Native Android Edition"
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }}
+          name: "Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }} – Native Android Edition"
           make_latest: true
           body: |
-            ## 📱 Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }} – Pure Native Android
+            ## Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }} – Pure Native Android
 
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
-            ### ✨ Highlights in v2.0.0:
-            * **Pure Native Kotlin + Jetpack Compose (Material 3):** Rebuilt natively for Android with zero WebView overhead.
-            * **Modern Light Civic UI:** Crisp `#F8FAFC` surfaces, white cards, Indigo (`#4F46E5`) & Emerald (`#10B981`) accents.
-            * **New Cover & App Icons:** Updated isometric smart-city cover illustration, launcher icons, and splash screens.
-            * **Improved Google Sign-In:** One-Tap quick continue card, Google Account Chooser bottom sheet, and native Android account discovery.
-
-            ### 📲 Download Android APK:
-            - **[Lokify.apk](https://github.com/Rev0nix/civic-tracker/releases/download/${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}/Lokify.apk)**
-            - **[app-release.apk](https://github.com/Rev0nix/civic-tracker/releases/download/${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}/app-release.apk)**
+            ### What's New
+            * **Complete Violet/Lavender UI/UX Redesign:** Updated Community Feed, Spatial Map, Report Issue, Lok AI, and Settings & Profile screens.
+            * **Light & Dark Theme Support:** Persisted theme selector in Profile Settings applied across all screens, sheets, and system bars.
+            * **Consistent Typography:** Bundled `Inter` font family to prevent system cursive font overrides and refined responsive spacing.
+            * **Upgraded Map Layers:** Separate Satellite imagery, Hybrid (Satellite + road labels), Standard street map, and Terrain layers with OSMDroid lifecycle caching.
+            * **Live-Grounded Lok AI:** Responses backed by live issue counts and active locality state.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
-            android/app/build/outputs/apk/release/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

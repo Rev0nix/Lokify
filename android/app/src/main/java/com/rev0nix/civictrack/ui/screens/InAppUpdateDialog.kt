@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.rev0nix.civictrack.model.AppUpdateInfo
 import com.rev0nix.civictrack.services.NativeUpdaterService
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
@@ -66,6 +66,7 @@ fun InAppUpdateDialog(
     updateInfo: AppUpdateInfo,
     onDismiss: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     val context = LocalContext.current
     val activity = context as? Activity
     val scope = rememberCoroutineScope()
@@ -80,8 +81,8 @@ fun InAppUpdateDialog(
     Dialog(onDismissRequest = { if (!downloading) onDismiss() }) {
         Surface(
             shape = RoundedCornerShape(26.dp),
-            color = Color.White,
-            border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+            color = colors.cardBg,
+            border = BorderStroke(1.dp, colors.border),
             shadowElevation = 12.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -102,36 +103,49 @@ fun InAppUpdateDialog(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(LokifyColors.PrimaryIndigoSoft),
+                                .background(colors.lightLavender),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.CloudDownload, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(20.dp))
+                            Icon(
+                                Icons.Default.CloudDownload,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                         Column {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Software Update", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    "Software Update",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.primaryText
+                                )
                                 Surface(
                                     shape = CircleShape,
-                                    color = LokifyColors.EmeraldSoft,
-                                    border = BorderStroke(1.dp, LokifyColors.EmeraldBorder)
+                                    color = colors.successSoft,
+                                    border = BorderStroke(1.dp, colors.successBorder)
                                 ) {
                                     Text(
                                         "In-App",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = LokifyColors.EmeraldDark,
+                                        color = colors.successText,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                                     )
                                 }
                             }
-                            Text("Lokify ${updateInfo.latestVersion}", fontSize = 12.sp, color = LokifyColors.TextMuted)
+                            Text("Lokify ${updateInfo.latestVersion}", fontSize = 12.sp, color = colors.mutedText)
                         }
                     }
 
                     Icon(
                         Icons.Default.Close,
                         contentDescription = "Close",
-                        tint = LokifyColors.TextMuted,
+                        tint = colors.mutedText,
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
@@ -142,8 +156,8 @@ fun InAppUpdateDialog(
                 // Version Diff
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = LokifyColors.BgMain,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                    color = colors.bgMain,
+                    border = BorderStroke(1.dp, colors.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -152,17 +166,32 @@ fun InAppUpdateDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Current", fontSize = 10.sp, color = LokifyColors.TextMuted)
-                            Text(updateInfo.currentVersion, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                            Text("Current", fontSize = 10.sp, color = colors.mutedText)
+                            Text(
+                                updateInfo.currentVersion,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primaryText
+                            )
                         }
-                        Text("➔", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = LokifyColors.PrimaryIndigo)
+                        Text("➔", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = colors.primary)
                         Column {
-                            Text("New Release", fontSize = 10.sp, color = LokifyColors.TextMuted)
-                            Text(updateInfo.latestVersion, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.SecondaryEmerald)
+                            Text("New Release", fontSize = 10.sp, color = colors.mutedText)
+                            Text(
+                                updateInfo.latestVersion,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.success
+                            )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Package", fontSize = 10.sp, color = LokifyColors.TextMuted)
-                            Text("Lokify.apk", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigo)
+                            Text("Package", fontSize = 10.sp, color = colors.mutedText)
+                            Text(
+                                "Lokify.apk",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.primary
+                            )
                         }
                     }
                 }
@@ -170,8 +199,8 @@ fun InAppUpdateDialog(
                 // Release Notes
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = LokifyColors.BgMain,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                    color = colors.bgMain,
+                    border = BorderStroke(1.dp, colors.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -180,34 +209,65 @@ fun InAppUpdateDialog(
                             .heightIn(max = 130.dp)
                             .verticalScroll(rememberScrollState())
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(13.dp))
-                            Text("What's New", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.PrimaryIndigo)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                "What's New",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.primary
+                            )
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text(updateInfo.releaseNotes, fontSize = 12.sp, color = LokifyColors.TextSecondary, lineHeight = 17.sp)
+                        Text(
+                            updateInfo.releaseNotes,
+                            fontSize = 12.sp,
+                            color = colors.secondaryText,
+                            lineHeight = 17.sp
+                        )
                     }
                 }
 
                 if (downloading) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = LokifyColors.PrimaryIndigoSoft,
-                        border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                        color = colors.lightLavender,
+                        border = BorderStroke(1.dp, colors.lavenderBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(statusText.ifBlank { "Downloading Lokify.apk..." }, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = LokifyColors.PrimaryIndigoDark)
-                                Text("$progress%", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                                Text(
+                                    statusText.ifBlank { "Downloading Lokify.apk..." },
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.primary
+                                )
+                                Text(
+                                    "$progress%",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.primaryText
+                                )
                             }
                             LinearProgressIndicator(
                                 progress = { progress / 100f },
-                                color = LokifyColors.PrimaryIndigo,
-                                trackColor = Color.White,
+                                color = colors.primary,
+                                trackColor = colors.cardBg,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(7.dp)
@@ -220,13 +280,21 @@ fun InAppUpdateDialog(
                 if (errorMsg.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = LokifyColors.RoseSoft,
-                        border = BorderStroke(1.dp, LokifyColors.RoseBorder),
+                        color = colors.errorSoft,
+                        border = BorderStroke(1.dp, colors.errorBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Default.Warning, contentDescription = null, tint = LokifyColors.Rose, modifier = Modifier.size(16.dp))
-                            Text(errorMsg, fontSize = 11.sp, color = LokifyColors.RoseDark)
+                        Row(
+                            modifier = Modifier.padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = colors.error,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(errorMsg, fontSize = 11.sp, color = colors.errorText)
                         }
                     }
                 }
@@ -234,19 +302,45 @@ fun InAppUpdateDialog(
                 if (downloadComplete) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = LokifyColors.EmeraldSoft,
-                        border = BorderStroke(1.dp, LokifyColors.EmeraldBorder),
+                        color = colors.successSoft,
+                        border = BorderStroke(1.dp, colors.successBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = LokifyColors.SecondaryEmerald, modifier = Modifier.size(18.dp))
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = colors.success,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Column {
-                                Text("Lokify.apk Downloaded", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
-                                Text(statusText, fontSize = 11.sp, color = LokifyColors.TextSecondary)
+                                Text(
+                                    "Lokify.apk Downloaded",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colors.primaryText
+                                )
+                                Text(statusText, fontSize = 11.sp, color = colors.secondaryText)
                                 Spacer(Modifier.height(3.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(12.dp))
-                                    Text("Verified Safe & Clean · Official Release", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigo)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Default.VerifiedUser,
+                                        contentDescription = null,
+                                        tint = colors.primary,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Text(
+                                        "Verified Safe & Clean · Official Release",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.primary
+                                    )
                                 }
                             }
                         }
@@ -286,20 +380,27 @@ fun InAppUpdateDialog(
                         },
                         enabled = !downloading,
                         shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primary,
+                            contentColor = Color.White
+                        ),
                         contentPadding = PaddingValues(vertical = 12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(if (downloading) "Downloading..." else "Update Now (In-App)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (downloading) "Downloading..." else "Update Now (In-App)",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
 
                     TextButton(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
-                        Text("Maybe Later", fontSize = 12.sp, color = LokifyColors.TextMuted)
+                        Text("Maybe Later", fontSize = 12.sp, color = colors.mutedText)
                     }
                 } else {
                     Button(
@@ -310,7 +411,10 @@ fun InAppUpdateDialog(
                             }
                         },
                         shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.SecondaryEmerald),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.success,
+                            contentColor = Color.White
+                        ),
                         contentPadding = PaddingValues(vertical = 12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -325,8 +429,8 @@ fun InAppUpdateDialog(
                         },
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = LokifyColors.BgSecondary,
-                            contentColor = LokifyColors.PrimaryIndigo
+                            containerColor = colors.bgSecondary,
+                            contentColor = colors.primary
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -339,7 +443,7 @@ fun InAppUpdateDialog(
                         onClick = onDismiss,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
-                        Text("Done", fontSize = 12.sp, color = LokifyColors.TextMuted)
+                        Text("Done", fontSize = 12.sp, color = colors.mutedText)
                     }
                 }
             }

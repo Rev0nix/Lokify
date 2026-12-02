@@ -22,10 +22,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -56,7 +56,7 @@ import com.rev0nix.civictrack.model.getCategoryIllustrationUrl
 import com.rev0nix.civictrack.model.getCategoryName
 import com.rev0nix.civictrack.model.getRelativeTime
 import com.rev0nix.civictrack.services.NativeLocationService
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.StatusBadge
 
 @Composable
@@ -68,6 +68,7 @@ fun MyReportsScreen(
     onSelectIssue: (CivicIssue) -> Unit,
     onOpenReport: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     var activeFilter by remember { mutableStateOf("All") }
 
     val myIssues = remember(issues, currentDeviceId, currentUserEmail) {
@@ -100,9 +101,9 @@ fun MyReportsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LokifyColors.BgMain)
+            .background(colors.bgMain)
     ) {
-        Surface(color = Color.White, modifier = Modifier.fillMaxWidth()) {
+        Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -112,20 +113,31 @@ fun MyReportsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("My Reports", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = LokifyColors.TextPrimary)
-                        Text("Track progress and official updates for your issues", fontSize = 12.sp, color = LokifyColors.TextMuted)
+                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                        Text(
+                            "My Reports",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = colors.primaryText
+                        )
+                        Text(
+                            "Track progress and official updates for your issues",
+                            fontSize = 12.sp,
+                            color = colors.mutedText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                     Surface(
                         shape = CircleShape,
-                        color = LokifyColors.PrimaryIndigoSoft,
-                        border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder)
+                        color = colors.lightLavender,
+                        border = BorderStroke(1.dp, colors.lavenderBorder)
                     ) {
                         Text(
                             text = "${myIssues.size} ${if (myIssues.size == 1) "report" else "reports"}",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = LokifyColors.PrimaryIndigoDark,
+                            color = colors.primary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
@@ -133,15 +145,15 @@ fun MyReportsScreen(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = LokifyColors.BgSecondary,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle)
+                    color = colors.bgSecondary,
+                    border = BorderStroke(1.dp, colors.border)
                 ) {
                     Row(modifier = Modifier.padding(2.dp)) {
                         listOf("All", "Open", "In Progress", "Resolved").forEach { tab ->
                             val selected = activeFilter == tab
                             Surface(
                                 shape = RoundedCornerShape(9.dp),
-                                color = if (selected) Color.White else Color.Transparent,
+                                color = if (selected) colors.cardBg else Color.Transparent,
                                 shadowElevation = if (selected) 1.dp else 0.dp,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(9.dp))
@@ -151,7 +163,7 @@ fun MyReportsScreen(
                                     text = tab,
                                     fontSize = 11.sp,
                                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                    color = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted,
+                                    color = if (selected) colors.primary else colors.mutedText,
                                     modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp)
                                 )
                             }
@@ -160,7 +172,7 @@ fun MyReportsScreen(
                 }
             }
         }
-        HorizontalDivider(color = LokifyColors.BorderSubtle)
+        HorizontalDivider(color = colors.border)
 
         if (filtered.isEmpty()) {
             Box(
@@ -171,8 +183,8 @@ fun MyReportsScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -183,26 +195,39 @@ fun MyReportsScreen(
                             modifier = Modifier
                                 .size(56.dp)
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(LokifyColors.PrimaryIndigoSoft)
-                                .border(1.dp, LokifyColors.PrimaryIndigoBorder, RoundedCornerShape(16.dp)),
+                                .background(colors.lightLavender)
+                                .border(1.dp, colors.lavenderBorder, RoundedCornerShape(16.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.Assignment, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(26.dp))
+                            Icon(
+                                Icons.AutoMirrored.Filled.Assignment,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(26.dp)
+                            )
                         }
                         Spacer(Modifier.height(14.dp))
-                        Text("No reports yet", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
+                        Text(
+                            "No reports yet",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primaryText
+                        )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = "When you report an issue, it will show up here along with live status updates and municipal actions.",
                             fontSize = 12.sp,
-                            color = LokifyColors.TextMuted,
+                            color = colors.mutedText,
                             textAlign = TextAlign.Center
                         )
                         Spacer(Modifier.height(18.dp))
                         Button(
                             onClick = onOpenReport,
                             shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LokifyColors.PrimaryIndigo)
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primary,
+                                contentColor = Color.White
+                            )
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
@@ -226,14 +251,17 @@ fun MyReportsScreen(
                     val img = issue.photoUrl ?: getCategoryIllustrationUrl(issue.categoryId)
                     Surface(
                         shape = RoundedCornerShape(24.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(24.dp))
                             .clickable { onSelectIssue(issue) }
                     ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.Top
@@ -245,9 +273,12 @@ fun MyReportsScreen(
                                     modifier = Modifier
                                         .size(72.dp)
                                         .clip(RoundedCornerShape(16.dp))
-                                        .background(LokifyColors.BgSecondary)
+                                        .background(colors.bgSecondary)
                                 )
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -255,14 +286,14 @@ fun MyReportsScreen(
                                     ) {
                                         Surface(
                                             shape = RoundedCornerShape(6.dp),
-                                            color = LokifyColors.PrimaryIndigoSoft
+                                            color = colors.lightLavender
                                         ) {
                                             Text(
                                                 text = formatIssueId(issue.id),
                                                 fontFamily = FontFamily.Monospace,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = LokifyColors.PrimaryIndigo,
+                                                color = colors.primary,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
@@ -272,7 +303,7 @@ fun MyReportsScreen(
                                         text = issue.title,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = LokifyColors.TextPrimary,
+                                        color = colors.primaryText,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -284,20 +315,30 @@ fun MyReportsScreen(
                                             text = getCategoryName(issue.categoryId),
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = LokifyColors.TextSecondary
+                                            color = colors.secondaryText
                                         )
-                                        Text("·", color = LokifyColors.TextMuted)
-                                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(11.dp))
+                                        Text("·", color = colors.mutedText)
+                                        Icon(
+                                            Icons.Default.LocationOn,
+                                            contentDescription = null,
+                                            tint = colors.primary,
+                                            modifier = Modifier.size(11.dp)
+                                        )
                                         Text(
                                             text = locality,
                                             fontSize = 11.sp,
-                                            color = LokifyColors.TextMuted,
+                                            color = colors.mutedText,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f, fill = false)
                                         )
-                                        Icon(Icons.Default.Schedule, contentDescription = null, tint = LokifyColors.TextMuted, modifier = Modifier.size(11.dp))
-                                        Text(getRelativeTime(issue.createdAt), fontSize = 11.sp, color = LokifyColors.TextMuted)
+                                        Icon(
+                                            Icons.Default.Schedule,
+                                            contentDescription = null,
+                                            tint = colors.mutedText,
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                        Text(getRelativeTime(issue.createdAt), fontSize = 11.sp, color = colors.mutedText)
                                     }
                                 }
                             }
@@ -305,8 +346,8 @@ fun MyReportsScreen(
                             // Ward update strip
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = LokifyColors.BgMain,
-                                border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                                color = colors.bgMain,
+                                border = BorderStroke(1.dp, colors.border),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -318,22 +359,37 @@ fun MyReportsScreen(
                                         modifier = Modifier
                                             .size(22.dp)
                                             .clip(CircleShape)
-                                            .background(LokifyColors.PrimaryIndigoSoft),
+                                            .background(colors.lightLavender),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Icon(Icons.Default.Message, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(11.dp))
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.Message,
+                                            contentDescription = null,
+                                            tint = colors.primary,
+                                            modifier = Modifier.size(11.dp)
+                                        )
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("Ward Update", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = LokifyColors.PrimaryIndigo)
+                                        Text(
+                                            "Ward Update",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = colors.primary
+                                        )
                                         Text(
                                             text = authorityNote(issue),
                                             fontSize = 11.sp,
-                                            color = LokifyColors.TextSecondary,
+                                            color = colors.secondaryText,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                    Icon(Icons.Default.ChevronRight, contentDescription = null, tint = LokifyColors.TextMuted, modifier = Modifier.size(16.dp))
+                                    Icon(
+                                        Icons.Default.ChevronRight,
+                                        contentDescription = null,
+                                        tint = colors.mutedText,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
                             }
                         }

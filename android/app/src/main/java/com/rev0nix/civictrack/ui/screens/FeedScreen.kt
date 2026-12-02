@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +67,7 @@ import com.rev0nix.civictrack.model.getCategoryIllustrationUrl
 import com.rev0nix.civictrack.model.getCategoryName
 import com.rev0nix.civictrack.model.getRelativeTime
 import com.rev0nix.civictrack.services.NativeLocationService
-import com.rev0nix.civictrack.theme.LokifyColors
+import com.rev0nix.civictrack.theme.LokifyTheme
 import com.rev0nix.civictrack.ui.components.PriorityBadge
 import com.rev0nix.civictrack.ui.components.StatusBadge
 
@@ -87,11 +88,12 @@ fun FeedScreen(
     onExportCsv: () -> Unit,
     onExitAdmin: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     var activeCategory by remember { mutableStateOf("all") }
     var activeStatus by remember { mutableStateOf("All") }
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
-    var viewMode by remember { mutableStateOf("list") } // "list" | "map"
+    var viewMode by remember { mutableStateOf("list") }
 
     val totalCount = issues.size
     val openCount = issues.count { it.status == "Submitted" || it.status == "Open" }
@@ -124,15 +126,14 @@ fun FeedScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(LokifyColors.BgMain)
+            .background(colors.bgMain)
     ) {
-        // Pinned Header & Filter Strip
         Surface(
-            color = Color.White.copy(alpha = 0.96f),
+            color = colors.cardBg,
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
@@ -140,29 +141,34 @@ fun FeedScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                    ) {
                         Text(
                             text = "Community Feed",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = LokifyColors.TextPrimary
+                            color = colors.primaryText
                         )
                         Text(
                             text = "Reports and updates near your neighborhood",
                             fontSize = 11.sp,
-                            color = LokifyColors.TextMuted
+                            color = colors.secondaryText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        // List / Map Switch
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = LokifyColors.BgSecondary,
-                            border = BorderStroke(1.dp, LokifyColors.BorderSubtle)
+                            color = colors.bgSecondary,
+                            border = BorderStroke(1.dp, colors.border)
                         ) {
                             Row(modifier = Modifier.padding(2.dp)) {
                                 ViewModeChip(
@@ -180,13 +186,12 @@ fun FeedScreen(
                             }
                         }
 
-                        // Search button
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = if (showSearch || searchQuery.isNotBlank()) LokifyColors.PrimaryIndigoSoft else LokifyColors.BgSecondary,
+                            color = if (showSearch || searchQuery.isNotBlank()) colors.lightLavender else colors.bgSecondary,
                             border = BorderStroke(
                                 1.dp,
-                                if (showSearch || searchQuery.isNotBlank()) LokifyColors.PrimaryIndigoBorder else LokifyColors.BorderSubtle
+                                if (showSearch || searchQuery.isNotBlank()) colors.lavenderBorder else colors.border
                             ),
                             modifier = Modifier
                                 .size(34.dp)
@@ -197,7 +202,7 @@ fun FeedScreen(
                                 Icon(
                                     Icons.Default.Search,
                                     contentDescription = "Search",
-                                    tint = if (showSearch || searchQuery.isNotBlank()) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted,
+                                    tint = if (showSearch || searchQuery.isNotBlank()) colors.primary else colors.secondaryText,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -205,12 +210,11 @@ fun FeedScreen(
                     }
                 }
 
-                // Officer Banner
                 if (isAdmin) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = LokifyColors.PrimaryIndigoSoft,
-                        border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                        color = colors.lightLavender,
+                        border = BorderStroke(1.dp, colors.lavenderBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -227,7 +231,7 @@ fun FeedScreen(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(RoundedCornerShape(9.dp))
-                                        .background(LokifyColors.PrimaryIndigo),
+                                        .background(colors.primary),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
@@ -237,12 +241,12 @@ fun FeedScreen(
                                         text = "WARD OFFICER VIEW",
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = LokifyColors.PrimaryIndigoDark
+                                        color = colors.primary
                                     )
                                     Text(
                                         text = "Tap any report card to manage status",
                                         fontSize = 11.sp,
-                                        color = LokifyColors.TextSecondary,
+                                        color = colors.secondaryText,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -255,8 +259,8 @@ fun FeedScreen(
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = Color.White,
-                                    border = BorderStroke(1.dp, LokifyColors.PrimaryIndigoBorder),
+                                    color = colors.cardBg,
+                                    border = BorderStroke(1.dp, colors.lavenderBorder),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
                                         .clickable { onExportCsv() }
@@ -266,15 +270,15 @@ fun FeedScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(Icons.Default.Download, contentDescription = null, tint = LokifyColors.PrimaryIndigoDark, modifier = Modifier.size(12.dp))
-                                        Text("CSV", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = LokifyColors.PrimaryIndigoDark)
+                                        Icon(Icons.Default.Download, contentDescription = null, tint = colors.primary, modifier = Modifier.size(12.dp))
+                                        Text("CSV", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = colors.primary)
                                     }
                                 }
                                 Text(
                                     text = "Exit",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = LokifyColors.RoseDark,
+                                    color = colors.errorText,
                                     modifier = Modifier
                                         .clickable { onExitAdmin() }
                                         .padding(horizontal = 4.dp, vertical = 2.dp)
@@ -284,30 +288,30 @@ fun FeedScreen(
                     }
                 }
 
-                // 4 Metric Tiles
+                // 4 Statistics Cards
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
-                    MetricTile("TOTAL", totalCount, LokifyColors.BgMain, LokifyColors.BorderSubtle, LokifyColors.TextMuted, LokifyColors.TextPrimary, Modifier.weight(1f))
-                    MetricTile("OPEN", openCount, LokifyColors.RoseSoft, LokifyColors.RoseBorder, LokifyColors.RoseDark, LokifyColors.RoseDark, Modifier.weight(1f))
-                    MetricTile("ACTIVE", inProgressCount, LokifyColors.AmberSoft, LokifyColors.AmberBorder, Color(0xFFB45309), LokifyColors.Amber, Modifier.weight(1f))
-                    MetricTile("FIXED", resolvedCount, LokifyColors.EmeraldSoft, LokifyColors.EmeraldBorder, LokifyColors.EmeraldDark, LokifyColors.SecondaryEmerald, Modifier.weight(1f))
+                    MetricTile("TOTAL", totalCount, colors.bgMain, colors.border, colors.secondaryText, colors.primaryText, Modifier.weight(1f))
+                    MetricTile("OPEN", openCount, colors.errorSoft, colors.errorBorder, colors.errorText, colors.errorText, Modifier.weight(1f))
+                    MetricTile("ACTIVE", inProgressCount, colors.warningSoft, colors.warningBorder, colors.warningText, colors.warningText, Modifier.weight(1f))
+                    MetricTile("FIXED", resolvedCount, colors.successSoft, colors.successBorder, colors.successText, colors.successText, Modifier.weight(1f))
                 }
 
                 if (showSearch) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search reports by title, location or ID...", fontSize = 12.sp) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = LokifyColors.TextMuted, modifier = Modifier.size(16.dp)) },
+                        placeholder = { Text("Search reports by title, location or ID...", fontSize = 12.sp, color = colors.secondaryText) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(16.dp)) },
                         trailingIcon = {
                             if (searchQuery.isNotBlank()) {
                                 Text(
                                     text = "Clear",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = LokifyColors.PrimaryIndigo,
+                                    color = colors.primary,
                                     modifier = Modifier
                                         .clickable { searchQuery = "" }
                                         .padding(end = 10.dp)
@@ -317,10 +321,12 @@ fun FeedScreen(
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = LokifyColors.PrimaryIndigo,
-                            unfocusedBorderColor = LokifyColors.BorderSubtle,
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = LokifyColors.BgMain
+                            focusedBorderColor = colors.primary,
+                            unfocusedBorderColor = colors.border,
+                            focusedContainerColor = colors.cardBg,
+                            unfocusedContainerColor = colors.bgMain,
+                            focusedTextColor = colors.primaryText,
+                            unfocusedTextColor = colors.primaryText
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -331,16 +337,16 @@ fun FeedScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     for (cat in CIVIC_CATEGORIES) {
                         val selected = activeCategory == cat.id
                         Surface(
                             shape = CircleShape,
-                            color = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.BgMain,
+                            color = if (selected) colors.primary else colors.bgMain,
                             border = BorderStroke(
                                 1.dp,
-                                if (selected) LokifyColors.PrimaryIndigo else LokifyColors.BorderSubtle
+                                if (selected) colors.primary else colors.border
                             ),
                             modifier = Modifier
                                 .clip(CircleShape)
@@ -350,8 +356,8 @@ fun FeedScreen(
                                 text = cat.label,
                                 fontSize = 11.sp,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                color = if (selected) Color.White else LokifyColors.TextSecondary,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                color = if (selected) Color.White else colors.secondaryText,
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -365,15 +371,15 @@ fun FeedScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = LokifyColors.BgSecondary,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle)
+                        color = colors.bgSecondary,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
                         Row(modifier = Modifier.padding(2.dp)) {
                             listOf("All", "Open", "In Progress", "Resolved").forEach { st ->
                                 val selected = activeStatus == st
                                 Surface(
                                     shape = RoundedCornerShape(9.dp),
-                                    color = if (selected) Color.White else Color.Transparent,
+                                    color = if (selected) colors.cardBg else Color.Transparent,
                                     shadowElevation = if (selected) 1.dp else 0.dp,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(9.dp))
@@ -383,8 +389,8 @@ fun FeedScreen(
                                         text = st,
                                         fontSize = 11.sp,
                                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                        color = if (selected) LokifyColors.TextPrimary else LokifyColors.TextMuted,
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                                        color = if (selected) colors.primaryText else colors.secondaryText,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
                             }
@@ -395,14 +401,13 @@ fun FeedScreen(
                         text = "${filteredIssues.size} ${if (filteredIssues.size == 1) "report" else "reports"}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
-                        color = LokifyColors.TextMuted
+                        color = colors.secondaryText
                     )
                 }
             }
         }
-        HorizontalDivider(color = LokifyColors.BorderSubtle)
+        HorizontalDivider(color = colors.border)
 
-        // Content: Map or List
         if (viewMode == "map") {
             Box(
                 modifier = Modifier
@@ -431,8 +436,9 @@ fun FeedScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border),
+                    shadowElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -441,22 +447,23 @@ fun FeedScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(LokifyColors.PrimaryIndigoSoft),
+                                .size(50.dp)
+                                .clip(RoundedCornerShape(15.dp))
+                                .background(colors.lightLavender),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = LokifyColors.PrimaryIndigo)
+                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
                         }
-                        Spacer(Modifier.height(12.dp))
-                        Text("No reports found", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = LokifyColors.TextPrimary)
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(14.dp))
+                        Text("No reports found", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             text = "No issues match the selected category or status filter in this locality.",
                             fontSize = 12.sp,
-                            color = LokifyColors.TextMuted
+                            color = colors.secondaryText,
+                            textAlign = TextAlign.Center
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(18.dp))
                         Button(
                             onClick = {
                                 activeCategory = "all"
@@ -464,12 +471,13 @@ fun FeedScreen(
                                 searchQuery = ""
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = LokifyColors.PrimaryIndigoSoft,
-                                contentColor = LokifyColors.PrimaryIndigoDark
+                                containerColor = colors.lightLavender,
+                                contentColor = colors.primary
                             ),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                         ) {
-                            Text("Reset filters", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Reset Filters", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -490,22 +498,21 @@ fun FeedScreen(
                     val imageSrc = issue.photoUrl ?: getCategoryIllustrationUrl(issue.categoryId)
 
                     Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = Color.White,
-                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                        shape = RoundedCornerShape(22.dp),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
                         shadowElevation = 1.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(22.dp))
                             .clickable { onSelectIssue(issue) }
                     ) {
                         Column {
-                            // Card Image
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(190.dp)
-                                    .background(LokifyColors.BgSecondary)
+                                    .background(colors.bgSecondary)
                             ) {
                                 AsyncImage(
                                     model = imageSrc,
@@ -521,13 +528,12 @@ fun FeedScreen(
                                                 listOf(
                                                     Color(0x22000000),
                                                     Color.Transparent,
-                                                    Color(0x550F172A)
+                                                    Color(0x5510131D)
                                                 )
                                             )
                                         )
                                 )
 
-                                // Top Left Badges
                                 Row(
                                     modifier = Modifier
                                         .align(Alignment.TopStart)
@@ -539,10 +545,9 @@ fun FeedScreen(
                                     PriorityBadge(issue.priority)
                                 }
 
-                                // Top Right Locality Pill
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color.White.copy(alpha = 0.92f),
+                                    color = colors.cardBg.copy(alpha = 0.94f),
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .padding(12.dp)
@@ -552,12 +557,12 @@ fun FeedScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
-                                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(12.dp))
+                                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = colors.primary, modifier = Modifier.size(12.dp))
                                         Text(
                                             text = locality,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = LokifyColors.TextPrimary,
+                                            color = colors.primaryText,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -567,7 +572,7 @@ fun FeedScreen(
                                 if (isAdmin) {
                                     Surface(
                                         shape = RoundedCornerShape(12.dp),
-                                        color = LokifyColors.PrimaryIndigo.copy(alpha = 0.94f),
+                                        color = colors.primary.copy(alpha = 0.94f),
                                         modifier = Modifier
                                             .align(Alignment.BottomCenter)
                                             .fillMaxWidth()
@@ -585,13 +590,12 @@ fun FeedScreen(
                                                 Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = Color.White, modifier = Modifier.size(13.dp))
                                                 Text("Tap card to manage report", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                                             }
-                                            Text("Officer Control", fontSize = 10.sp, color = Color(0xFFE0E7FF))
+                                            Text("Officer Control", fontSize = 10.sp, color = Color(0xFFEEF0FF))
                                         }
                                     }
                                 }
                             }
 
-                            // Card Body
                             Column(
                                 modifier = Modifier.padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -602,14 +606,14 @@ fun FeedScreen(
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(6.dp),
-                                        color = LokifyColors.PrimaryIndigoSoft
+                                        color = colors.lightLavender
                                     ) {
                                         Text(
                                             text = formatIssueId(issue.id),
                                             fontFamily = FontFamily.Monospace,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 11.sp,
-                                            color = LokifyColors.PrimaryIndigo,
+                                            color = colors.primary,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         )
                                     }
@@ -617,13 +621,13 @@ fun FeedScreen(
                                         text = getCategoryName(issue.categoryId),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = LokifyColors.TextSecondary
+                                        color = colors.secondaryText
                                     )
-                                    Text("·", color = LokifyColors.TextMuted)
+                                    Text("·", color = colors.mutedText)
                                     Text(
                                         text = getRelativeTime(issue.createdAt),
                                         fontSize = 12.sp,
-                                        color = LokifyColors.TextMuted
+                                        color = colors.mutedText
                                     )
                                 }
 
@@ -631,14 +635,14 @@ fun FeedScreen(
                                     text = issue.title,
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = LokifyColors.TextPrimary
+                                    color = colors.primaryText
                                 )
 
                                 if (issue.description.isNotBlank()) {
                                     Text(
                                         text = issue.description,
                                         fontSize = 12.sp,
-                                        color = LokifyColors.TextSecondary,
+                                        color = colors.secondaryText,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
                                         lineHeight = 17.sp
@@ -646,34 +650,33 @@ fun FeedScreen(
                                 }
 
                                 if (isAdmin && !issue.userEmail.isNullOrBlank()) {
-                                    HorizontalDivider(color = LokifyColors.BgSecondary, modifier = Modifier.padding(top = 4.dp))
+                                    HorizontalDivider(color = colors.border, modifier = Modifier.padding(top = 4.dp))
                                     Text(
                                         text = "By: ${issue.userEmail}",
                                         fontSize = 11.sp,
-                                        color = LokifyColors.TextMuted,
+                                        color = colors.mutedText,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
 
-                            HorizontalDivider(color = LokifyColors.BgSecondary)
+                            HorizontalDivider(color = colors.border)
 
-                            // Bottom Bar
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(LokifyColors.BgMain.copy(alpha = 0.7f))
+                                    .background(colors.bgMain.copy(alpha = 0.7f))
                                     .padding(horizontal = 14.dp, vertical = 10.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = if (isUpvoted) LokifyColors.PrimaryIndigoSoft else Color.White,
+                                    color = if (isUpvoted) colors.lightLavender else colors.cardBg,
                                     border = BorderStroke(
                                         1.dp,
-                                        if (isUpvoted) LokifyColors.PrimaryIndigoBorder else LokifyColors.BorderSubtle
+                                        if (isUpvoted) colors.lavenderBorder else colors.border
                                     ),
                                     modifier = Modifier
                                         .clip(CircleShape)
@@ -687,14 +690,14 @@ fun FeedScreen(
                                         Icon(
                                             imageVector = if (isUpvoted) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
                                             contentDescription = "Upvote",
-                                            tint = if (isUpvoted) LokifyColors.PrimaryIndigo else LokifyColors.TextSecondary,
+                                            tint = if (isUpvoted) colors.primary else colors.secondaryText,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
                                             text = issue.upvotes.toString(),
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = if (isUpvoted) LokifyColors.PrimaryIndigoDark else LokifyColors.TextSecondary
+                                            color = if (isUpvoted) colors.primary else colors.secondaryText
                                         )
                                     }
                                 }
@@ -705,15 +708,15 @@ fun FeedScreen(
                                 ) {
                                     Surface(
                                         shape = CircleShape,
-                                        color = Color.White,
-                                        border = BorderStroke(1.dp, LokifyColors.BorderSubtle),
+                                        color = colors.cardBg,
+                                        border = BorderStroke(1.dp, colors.border),
                                         modifier = Modifier
                                             .size(32.dp)
                                             .clip(CircleShape)
                                             .clickable { onShareIssue(issue) }
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Default.Share, contentDescription = "Share", tint = LokifyColors.TextMuted, modifier = Modifier.size(14.dp))
+                                            Icon(Icons.Default.Share, contentDescription = "Share", tint = colors.secondaryText, modifier = Modifier.size(14.dp))
                                         }
                                     }
 
@@ -729,9 +732,9 @@ fun FeedScreen(
                                             text = if (isAdmin) "Manage" else "View Details",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = LokifyColors.PrimaryIndigo
+                                            color = colors.primary
                                         )
-                                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = LokifyColors.PrimaryIndigo, modifier = Modifier.size(13.dp))
+                                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = colors.primary, modifier = Modifier.size(13.dp))
                                     }
                                 }
                             }
@@ -750,30 +753,31 @@ private fun ViewModeChip(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+    val colors = LokifyTheme.colors
     Surface(
         shape = RoundedCornerShape(9.dp),
-        color = if (selected) Color.White else Color.Transparent,
+        color = if (selected) colors.cardBg else Color.Transparent,
         shadowElevation = if (selected) 1.dp else 0.dp,
         modifier = Modifier
             .clip(RoundedCornerShape(9.dp))
             .clickable { onClick() }
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Icon(
                 icon,
                 contentDescription = label,
-                tint = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted,
+                tint = if (selected) colors.primary else colors.secondaryText,
                 modifier = Modifier.size(13.dp)
             )
             Text(
                 text = label,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (selected) LokifyColors.PrimaryIndigo else LokifyColors.TextMuted
+                color = if (selected) colors.primary else colors.secondaryText
             )
         }
     }
@@ -790,17 +794,18 @@ private fun MetricTile(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         color = bg,
         border = BorderStroke(1.dp, border),
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 7.dp, horizontal = 4.dp),
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = labelColor)
-            Text(count.toString(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = valueColor)
+            Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = labelColor, letterSpacing = 0.5.sp)
+            Spacer(Modifier.height(2.dp))
+            Text(count.toString(), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = valueColor)
         }
     }
 }
