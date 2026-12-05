@@ -238,7 +238,7 @@ export default function ProfileScreen({
         </div>
 
         <a
-          href="https://github.com/Rev0nix/civic-tracker/releases/latest"
+          href="https://github.com/Rev0nix/Lokify/releases/latest"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white text-[#0077B6] hover:bg-sky-50 text-xs font-extrabold shadow-md shrink-0 transition-colors"

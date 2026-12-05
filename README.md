@@ -7,7 +7,7 @@
 <p align="center">
   <strong>Report • Track • Improve</strong><br/>
   Available as both a pure native <strong>Android</strong> application (<strong>Kotlin 2.1 + Jetpack Compose</strong>) and a responsive <strong>React + Vite Website</strong> backed by the same live <strong>Supabase</strong> database and spatial reporting engine.<br/>
-  🌐 Live Web App: <a href="https://rev0nix.github.io/civic-tracker/">https://rev0nix.github.io/civic-tracker/</a>
+  🌐 Live Web App: <a href="https://rev0nix.github.io/Lokify/">https://rev0nix.github.io/Lokify/</a>
 </p>
 
 ---
@@ -56,7 +56,7 @@
 | **Maps & Location** | OSMDroid `6.1.20` (Esri Satellite / Hybrid / Terrain / OSM), Android `LocationManager` & `Geocoder` | Leaflet `1.9.4` (Esri Satellite / Hybrid / Terrain / OSM), Browser Geolocation API + Nominatim/BigDataCloud |
 | **Auth** | Google Play Services Auth `21.3.0`, Android `AccountManager`, Supabase GoTrue Auth (`/auth/v1/`) | Supabase GoTrue Auth, Salted SHA-256 Registry & Multi-Account Google Chooser |
 | **Networking & Backend** | OkHttp `4.12.0`, Kotlin Coroutines `1.9.0`, Supabase REST & Storage API, EmailJS | `@supabase/supabase-js`, `@emailjs/browser`, Real-Time Polling |
-| **Build, Testing & CI/CD** | Gradle `8.13` (AGP `8.13.0`, `minSdk 24`, `targetSdk 35`), JUnit `4.13.2`, GitHub Release (`Lokify.apk`) | `npm run build` -> GitHub Pages (`https://rev0nix.github.io/civic-tracker/`) |
+| **Build, Testing & CI/CD** | Gradle `8.13` (AGP `8.13.0`, `minSdk 24`, `targetSdk 35`), JUnit `4.13.2`, GitHub Release (`Lokify.apk`) | `npm run build` -> GitHub Pages (`https://rev0nix.github.io/Lokify/`) |
 
 ---
 
@@ -144,7 +144,7 @@ scripts/
 
 Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs two jobs in parallel:
 - **`build-and-release-apk`:** Runs Kotlin unit tests, compiles the signed release APK (`Lokify.apk`), and publishes the GitHub Release synced with [`version.json`](version.json).
-- **`build-and-deploy-web`:** Builds `web/` with Vite and deploys the static website to **GitHub Pages** (`https://rev0nix.github.io/civic-tracker/`).
+- **`build-and-deploy-web`:** Builds `web/` with Vite and deploys the static website to **GitHub Pages** (`https://rev0nix.github.io/Lokify/`).
 
 ---
 

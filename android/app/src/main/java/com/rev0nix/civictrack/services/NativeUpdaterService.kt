@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit
 
 object NativeUpdaterService {
     private const val TAG = "NativeUpdaterService"
-    private const val GITHUB_REPO = "Rev0nix/civic-tracker"
+    private const val GITHUB_REPO = "Rev0nix/Lokify"
     private const val APK_FILENAME = "Lokify.apk"
 
     private val client = OkHttpClient.Builder()

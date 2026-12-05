@@ -196,7 +196,7 @@ export function Header({
         {/* Right: Report CTA + Alerts shortcut + APK link */}
         <div className="flex items-center gap-2">
           <a
-            href="https://github.com/Rev0nix/civic-tracker/releases/latest"
+            href="https://github.com/Rev0nix/Lokify/releases/latest"
             target="_blank"
             rel="noopener noreferrer"
             title="Download Lokify Android APK"
