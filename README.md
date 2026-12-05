@@ -2,11 +2,12 @@
   <img src="android/app/src/main/res/drawable-nodpi/lokify_logo.png" alt="Lokify Ocean Blue Logo" width="112" />
 </p>
 
-<h1 align="center">Lokify – Native Android Civic Issue Reporting & Municipal Tracking</h1>
+<h1 align="center">Lokify – Native Android & Responsive Web Civic Issue Tracker</h1>
 
 <p align="center">
   <strong>Report • Track • Improve</strong><br/>
-  A pure native <strong>Android</strong> application built with <strong>Kotlin 2.1</strong> and <strong>Jetpack Compose (Material 3)</strong> for citizen civic grievance reporting and real-time municipal tracking.
+  Available as both a pure native <strong>Android</strong> application (<strong>Kotlin 2.1 + Jetpack Compose</strong>) and a responsive <strong>React + Vite Website</strong> backed by the same live <strong>Supabase</strong> database and spatial reporting engine.<br/>
+  🌐 Live Web App: <a href="https://rev0nix.github.io/civic-tracker/">https://rev0nix.github.io/civic-tracker/</a>
 </p>
 
 ---
@@ -49,20 +50,20 @@
 
 ## Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Language & UI** | Kotlin `2.1.0`, Jetpack Compose (`compose-bom:2025.02.00`), Material 3, Coil `2.7.0`, Inter Font |
-| **Maps & Location** | OSMDroid `6.1.20` (Esri Satellite / Hybrid / Terrain / OSM), Android `LocationManager` & `Geocoder` |
-| **Auth** | Google Play Services Auth `21.3.0`, Android `AccountManager`, Supabase GoTrue Auth (`/auth/v1/`) |
-| **Networking & Backend** | OkHttp `4.12.0`, Kotlin Coroutines `1.9.0`, Supabase REST & Storage API, EmailJS |
-| **Build, Testing & CI/CD** | Gradle `8.13` (AGP `8.13.0`, `minSdk 24`, `targetSdk 35`), JUnit `4.13.2`, GitHub Actions (`Lokify.apk`) |
+| Layer | Mobile (Android) | Website (`web/`) |
+| :--- | :--- | :--- |
+| **Language & UI** | Kotlin `2.1.0`, Jetpack Compose (`compose-bom:2025.02.00`), Material 3, Coil `2.7.0`, Inter Font | React `19`, Vite `6`, Tailwind CSS `v4`, Lucide Icons, Inter Font |
+| **Maps & Location** | OSMDroid `6.1.20` (Esri Satellite / Hybrid / Terrain / OSM), Android `LocationManager` & `Geocoder` | Leaflet `1.9.4` (Esri Satellite / Hybrid / Terrain / OSM), Browser Geolocation API + Nominatim/BigDataCloud |
+| **Auth** | Google Play Services Auth `21.3.0`, Android `AccountManager`, Supabase GoTrue Auth (`/auth/v1/`) | Supabase GoTrue Auth, Salted SHA-256 Registry & Multi-Account Google Chooser |
+| **Networking & Backend** | OkHttp `4.12.0`, Kotlin Coroutines `1.9.0`, Supabase REST & Storage API, EmailJS | `@supabase/supabase-js`, `@emailjs/browser`, Real-Time Polling |
+| **Build, Testing & CI/CD** | Gradle `8.13` (AGP `8.13.0`, `minSdk 24`, `targetSdk 35`), JUnit `4.13.2`, GitHub Release (`Lokify.apk`) | `npm run build` -> GitHub Pages (`https://rev0nix.github.io/civic-tracker/`) |
 
 ---
 
 ## Project Structure
 
 ```text
-android/
+android/                                          # Untouched Native Android App (Kotlin + Compose)
 ├── app/
 │   ├── build.gradle
 │   └── src/
@@ -86,6 +87,16 @@ android/
 │       │   └── res/                              # Ocean Blue adaptive/legacy icons, splash artwork & Inter fonts
 │       └── test/java/com/rev0nix/civictrack/
 │           └── CivicLogicUnitTest.kt
+web/                                              # Responsive Website Edition (React + Vite + Tailwind + Leaflet)
+├── package.json
+├── vite.config.js                                # Reads root .env.local and outputs web/dist
+├── index.html
+├── public/                                       # Brand logo & Bengaluru welcome backdrop
+└── src/
+    ├── App.jsx                                   # Responsive web app shell, dark mode & Supabase sync
+    ├── index.css                                 # Tailwind v4 + Ocean Blue dark variant & Leaflet styles
+    ├── lib/                                      # civic.js, location.js, storage.js, supabase.js
+    └── components/                               # WelcomeSplash, AuthScreen, CivicMap, FeedScreen, LokAiScreen, ProfileScreen & Modals
 docs/
 └── screenshots/                                  # Verified v2.1.5 app screenshots
 scripts/
@@ -106,13 +117,22 @@ scripts/
    - `VITE_GOOGLE_MAPS_API_KEY` (optional reverse-geocoding fallback)
    - `GOOGLE_WEB_CLIENT_ID` (optional OAuth 2.0 Web Client ID for Google Play Services ID tokens)
 
-2. **Run unit tests and build the Debug APK:**
+2. **Run the Website locally (Dev / Production Preview):**
+   ```bash
+   cd web
+   npm install
+   npm run dev        # Development server (http://localhost:5173)
+   npm run build      # Production static bundle in web/dist/
+   npm run preview    # Preview built website
+   ```
+
+3. **Run unit tests and build the Android Debug APK:**
    ```bash
    ./scripts/build.sh
    ```
    Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-3. **Build the signed Release APK:**
+4. **Build the signed Android Release APK:**
    ```bash
    cd android
    ./gradlew testDebugUnitTest assembleRelease --no-daemon
@@ -122,7 +142,9 @@ scripts/
 
 ## Releases & CI/CD
 
-Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs Kotlin unit tests, compiles the signed release APK (`Lokify.apk`), and publishes the GitHub Release synced with [`version.json`](version.json).
+Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs two jobs in parallel:
+- **`build-and-release-apk`:** Runs Kotlin unit tests, compiles the signed release APK (`Lokify.apk`), and publishes the GitHub Release synced with [`version.json`](version.json).
+- **`build-and-deploy-web`:** Builds `web/` with Vite and deploys the static website to **GitHub Pages** (`https://rev0nix.github.io/civic-tracker/`).
 
 ---
 

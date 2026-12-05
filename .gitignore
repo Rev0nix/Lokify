@@ -1,3 +1,9 @@
+# Node & Web build artifacts
+node_modules/
+dist/
+web/node_modules/
+web/dist/
+
 # Logs
 logs
 *.log
