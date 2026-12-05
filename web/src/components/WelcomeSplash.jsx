@@ -1,5 +1,4 @@
 import React from 'react';
-import { LokifyLogo } from './CommonUI';
 
 /**
  * Full-screen Ocean Blue Welcome Splash featuring Bengaluru Vidhana Soudha backdrop.
@@ -16,40 +15,68 @@ export default function WelcomeSplash({ visible, onSkip }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') onSkip?.();
       }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#0284C7] via-[#0077B6] to-[#005F92] text-white select-none cursor-pointer animate-fadeIn"
+      style={{
+        background:
+          'linear-gradient(to bottom, #031930 0%, #052D52 38%, #063E6E 70%, #031930 100%)',
+      }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden text-white select-none cursor-pointer"
     >
-      {/* Top spacer */}
-      <div className="pt-12" />
+      {/* Full-screen Bengaluru Vidhana Soudha & skyline architectural backdrop */}
+      <div className="absolute inset-0 flex items-end justify-center overflow-hidden pointer-events-none">
+        <img
+          src="./splash_bengaluru_bg.jpg"
+          alt="Bengaluru Vidhana Soudha Skyline"
+          className="lokify-splash-bg opacity-[0.88]"
+        />
+      </div>
 
-      {/* Center Emblem & Brand */}
-      <div className="relative z-10 flex flex-col items-center text-center px-6 -mt-12">
-        <div className="w-28 h-28 rounded-3xl bg-white/15 backdrop-blur-md border border-white/25 shadow-2xl flex items-center justify-center mb-6 p-3">
-          <LokifyLogo size={88} />
+      {/* Smooth Ocean Blue top-to-horizon atmospheric blend over backdrop */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to bottom, #031930 0%, rgba(4, 38, 72, 0.90) 40%, rgba(6, 78, 133, 0.33) 68%, rgba(4, 37, 68, 0.60) 86%, rgba(2, 20, 38, 0.92) 100%)',
+        }}
+      />
+
+      {/* Atmospheric Ocean Blue halo glow behind center emblem */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.30) 0%, rgba(2, 119, 189, 0.13) 35%, transparent 70%)',
+        }}
+      />
+
+      {/* Foreground Brand Identity & Bottom Loading Status */}
+      <div className="relative z-10 flex flex-col items-center w-full h-full px-6 py-8">
+        <div className="flex-[0.95]" />
+
+        {/* Lokify App Logo */}
+        <div className="w-[96px] h-[96px] sm:w-[102px] sm:h-[102px] rounded-[26px] border border-[#BAE6FD]/35 shadow-[0_18px_40px_rgba(14,165,233,0.35)] overflow-hidden shrink-0">
+          <img
+            src="./lokify_logo.png"
+            alt="Lokify Logo"
+            className="w-full h-full object-cover"
+          />
         </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight drop-shadow-sm">
+
+        <h1 className="mt-5 text-[36px] sm:text-[40px] font-extrabold tracking-[-0.02em] text-white drop-shadow-sm leading-none">
           Lokify
         </h1>
-        <p className="mt-2 text-sm sm:text-base font-medium text-sky-100 tracking-wide">
+        <p className="mt-2.5 text-sm font-medium text-[#BAE6FD] tracking-[0.06em] text-center">
           Report • Track • Improve
         </p>
 
-        {/* Loading indicator */}
-        <div className="mt-10 flex flex-col items-center gap-2.5">
-          <div className="w-7 h-7 rounded-full border-2 border-white/30 border-t-white animate-spin" />
-          <p className="text-xs sm:text-sm font-semibold text-sky-50/95 tracking-wide">
+        <div className="flex-[1.35]" />
+
+        {/* Bottom loading indicator & Bengaluru message */}
+        <div className="flex flex-col items-center gap-2.5 pb-4">
+          <div className="w-6 h-6 rounded-full border-[2.5px] border-[#7DD3FC]/25 border-t-[#7DD3FC] animate-spin" />
+          <p className="text-[13px] font-medium text-[#E0F2FE] tracking-[0.015em]">
             Building a Better Bengaluru...
           </p>
         </div>
-      </div>
-
-      {/* Bottom Vidhana Soudha Architectural Silhouette */}
-      <div className="relative w-full h-44 sm:h-56 overflow-hidden pointer-events-none">
-        <img
-          src="./splash_bengaluru_bg.jpg"
-          alt="Bengaluru Civic Skyline"
-          className="w-full h-full object-cover object-bottom opacity-35 mix-blend-luminosity"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#004A73] via-transparent to-[#0077B6]/95" />
       </div>
     </div>
   );

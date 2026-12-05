@@ -34,3 +34,35 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Responsive Vidhana Soudha splash backdrop: full-bleed on portrait, unclipped & feathered on landscape */
+.lokify-splash-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom center;
+}
+
+@media (min-aspect-ratio: 4/5) {
+  .lokify-splash-bg {
+    width: auto;
+    height: 118%;
+    max-width: none;
+    object-fit: contain;
+    object-position: bottom center;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 18%,
+      black 82%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 18%,
+      black 82%,
+      transparent 100%
+    );
+  }
+}
