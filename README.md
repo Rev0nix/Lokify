@@ -15,11 +15,11 @@
 
 | Bengaluru Welcome Splash | Ocean Blue Sign In | Community Feed | Satellite Spatial Map |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/01_splash.png" alt="Lokify Bengaluru Welcome Splash Screen" width="210" /> | <img src="docs/screenshots/02_signin.png" alt="Lokify Ocean Blue Sign In Screen" width="210" /> | <img src="docs/screenshots/03_feed.png" alt="Community Feed Screen" width="210" /> | <img src="docs/screenshots/04_map.png" alt="Full-Screen Satellite Map View" width="210" /> |
+| <img src="docs/screenshots/01_splash.png" alt="Lokify Bengaluru Welcome Splash Screen" width="95" /> | <img src="docs/screenshots/02_signin.png" alt="Lokify Ocean Blue Sign In Screen" width="95" /> | <img src="docs/screenshots/03_feed.png" alt="Community Feed Screen" width="95" /> | <img src="docs/screenshots/04_map.png" alt="Full-Screen Satellite Map View" width="95" /> |
 
 | Report an Issue | Lok AI Assistant | Settings & Profile (Light) | Deep Navy Dark Mode |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/05_report.png" alt="Report an Issue Sheet" width="210" /> | <img src="docs/screenshots/06_lok_ai.png" alt="Lok AI Assistant Screen" width="210" /> | <img src="docs/screenshots/07_profile.png" alt="Settings and Profile Light Mode" width="210" /> | <img src="docs/screenshots/08_dark_mode.png" alt="Settings and Profile Dark Mode" width="210" /> |
+| <img src="docs/screenshots/05_report.png" alt="Report an Issue Sheet" width="95" /> | <img src="docs/screenshots/06_lok_ai.png" alt="Lok AI Assistant Screen" width="95" /> | <img src="docs/screenshots/07_profile.png" alt="Settings and Profile Light Mode" width="95" /> | <img src="docs/screenshots/08_dark_mode.png" alt="Settings and Profile Dark Mode" width="95" /> |
 
 ---
 
