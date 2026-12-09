@@ -318,8 +318,8 @@ export default function AuthScreen({ onSuccess, onNotify }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F0F1F4] dark:bg-[#0B1324] flex flex-col items-center justify-center px-4 py-8 transition-colors">
-      <div className="w-full max-w-[430px] bg-white dark:bg-[#152038] rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/80 dark:border-slate-800 px-6 sm:px-8 py-8 sm:py-10">
+    <div className="min-h-screen w-full bg-[#F0F1F4] dark:bg-black flex flex-col items-center justify-center px-4 py-8 transition-colors">
+      <div className="w-full max-w-[430px] bg-white dark:bg-[#141414] rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/80 dark:border-neutral-800 px-6 sm:px-8 py-8 sm:py-10">
         {/* Top bar for submodes */}
         {mode !== 'login' && (
           <button
@@ -329,7 +329,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               setErrorMsg('');
               setSuccessMsg('');
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0077B6] dark:text-slate-400 dark:hover:text-sky-300 mb-4"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0077B6] dark:text-neutral-400 dark:hover:text-sky-300 mb-4"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Sign in
@@ -346,7 +346,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
                 ? 'Create your Lokify account'
                 : 'Reset your password'}
           </h1>
-          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-neutral-400">
             {mode === 'login'
               ? 'Bengaluru Civic Reporting — Mobile & Web'
               : mode === 'register'
@@ -378,7 +378,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Username or email"
                 autoComplete="username"
-                className="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+                className="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
               />
             </div>
 
@@ -389,13 +389,13 @@ export default function AuthScreen({ onSuccess, onNotify }) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password"
                 autoComplete="current-password"
-                className="w-full px-4 py-3.5 pr-11 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+                className="w-full px-4 py-3.5 pr-11 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label="Toggle password visibility"
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-neutral-200"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -437,9 +437,9 @@ export default function AuthScreen({ onSuccess, onNotify }) {
 
             {/* Divider */}
             <div className="flex items-center gap-3 py-1">
-              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-              <span className="text-xs font-medium text-slate-400">Or</span>
-              <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+              <div className="flex-1 h-px bg-slate-200 dark:bg-neutral-800" />
+              <span className="text-xs font-medium text-slate-400 dark:text-neutral-500">Or</span>
+              <div className="flex-1 h-px bg-slate-200 dark:bg-neutral-800" />
             </div>
 
             {/* Real Firebase Auth Google Sign-In matching mobile app */}
@@ -447,7 +447,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               type="button"
               disabled={anyLoading}
               onClick={handleGoogleSignIn}
-              className="w-full py-3.5 rounded-full bg-slate-950 hover:bg-slate-900 dark:bg-black dark:hover:bg-slate-900 disabled:opacity-60 border border-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-3 shadow-sm transition-all active:scale-[0.99]"
+              className="w-full py-3.5 rounded-full bg-slate-950 hover:bg-slate-900 dark:bg-black dark:hover:bg-neutral-900 disabled:opacity-60 border border-slate-800 dark:border-neutral-700 text-white text-sm font-semibold flex items-center justify-center gap-3 shadow-sm transition-all active:scale-[0.99]"
             >
               <GoogleGLogo size={18} />
               <span>{isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
@@ -455,7 +455,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
 
             {/* Officer hint */}
             <div className="pt-2">
-              <p className="text-[11px] text-center text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1 pt-1">
+              <p className="text-[11px] text-center text-slate-400 dark:text-neutral-500 flex items-center justify-center gap-1 pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0077B6]" />
                 <span>BBMP Officers can sign in with officer@lokify.in</span>
               </p>
@@ -471,7 +471,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Full name"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <input
               type="text"
@@ -479,7 +479,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Username"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <input
               type="email"
@@ -487,7 +487,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email address"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <input
               type="password"
@@ -495,7 +495,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password (min 6 characters)"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <input
               type="password"
@@ -503,7 +503,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm password"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <button
               type="submit"
@@ -523,14 +523,14 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Registered email or username"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="New password (for local browser account reset)"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
             />
             <button
               type="submit"

@@ -229,9 +229,9 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Firebase Web Auth:** Wired Google Sign-In (`signInWithPopup` / redirect fallback), email authentication, and password reset into the React web app.
-            * **Hardened Release Signing & CI Guard:** Externalized release signing via protected secrets and added tag/release protection against accidental overwrites.
-            * **Updated Architecture Docs:** Added comprehensive engineering and security documentation under `docs/`, preserving Firebase Auth + Credential Manager, Supabase civic issues/storage, and the black dark UI.
+            * **Black Dark Theme on Web:** Updated the React web app's dark mode across all views, modals, and navigation bars from deep navy/slate to pure black (`#000000`) and neutral charcoal surfaces, matching the Android app.
+            * **Web Theme Metadata:** Dynamically syncs browser `theme-color` to `#000000` in dark mode.
+            * **Consistent Cross-Platform Experience:** Preserves Firebase Auth (Google Sign-In & Email/Password), live Supabase civic issue sync, Ocean Blue accents, and hardened Android release signing.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

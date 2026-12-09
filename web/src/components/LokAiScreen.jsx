@@ -129,7 +129,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
       {/* Left Column: Live Civic Context & Helplines */}
       <div className="space-y-4">
-        <div className="bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div className="bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-2xl bg-[#0077B6] text-white flex items-center justify-center">
@@ -139,7 +139,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
                 <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
                   Lok AI Copilot
                 </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-slate-500 dark:text-neutral-400">
                   Live Supabase telemetry
                 </p>
               </div>
@@ -155,20 +155,20 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 mb-4">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-neutral-300 mb-4">
             <MapPin className="w-3.5 h-3.5 text-[#0077B6]" />
             <span>Active Locality: {locality || 'Bengaluru'}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 text-center">
-            <div className="rounded-2xl bg-slate-50 dark:bg-[#0E182D] p-3">
-              <p className="text-[11px] text-slate-500">Live Open</p>
+            <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0B0B] p-3">
+              <p className="text-[11px] text-slate-500 dark:text-neutral-400">Live Open</p>
               <p className="text-xl font-extrabold text-[#0077B6] dark:text-[#38BDF8]">
                 {summary.open}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 dark:bg-[#0E182D] p-3">
-              <p className="text-[11px] text-slate-500">Critical</p>
+            <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0B0B] p-3">
+              <p className="text-[11px] text-slate-500 dark:text-neutral-400">Critical</p>
               <p className="text-xl font-extrabold text-rose-600 dark:text-rose-400">
                 {summary.critical}
               </p>
@@ -178,8 +178,8 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
 
         {/* Urgent Open Shortcut Cards */}
         {summary.topUrgent.length > 0 && (
-          <div className="bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div className="bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 p-5 shadow-sm space-y-2.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#0077B6]" />
               <span>Recent Active Alerts</span>
             </h3>
@@ -188,7 +188,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
                 key={item.id}
                 type="button"
                 onClick={() => onSelectIssue?.(item)}
-                className="w-full text-left p-3 rounded-2xl bg-slate-50 dark:bg-[#0E182D] hover:bg-sky-50 dark:hover:bg-[#1C2A48] border border-transparent hover:border-[#0077B6]/30 transition-all"
+                className="w-full text-left p-3 rounded-2xl bg-slate-50 dark:bg-[#0B0B0B] hover:bg-sky-50 dark:hover:bg-[#222222] border border-transparent hover:border-[#0077B6]/30 transition-all"
               >
                 <p className="text-[10px] font-bold text-[#0077B6] dark:text-[#38BDF8]">
                   {formatIssueId(item.id)} • {getCategoryName(item.categoryId)}
@@ -202,8 +202,8 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
         )}
 
         {/* Bengaluru Helplines */}
-        <div className="bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+        <div className="bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 p-5 shadow-sm space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 flex items-center gap-1.5">
             <Phone className="w-3.5 h-3.5 text-[#0077B6]" />
             <span>Direct Bengaluru Helplines</span>
           </h3>
@@ -216,7 +216,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
             <a
               key={h.num}
               href={`tel:${h.num}`}
-              className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0E182D] hover:bg-sky-50 dark:hover:bg-[#1C2A48] text-xs font-semibold text-slate-700 dark:text-slate-200"
+              className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#0B0B0B] hover:bg-sky-50 dark:hover:bg-[#222222] text-xs font-semibold text-slate-700 dark:text-neutral-200"
             >
               <span>{h.org}</span>
               <span className="font-bold text-[#0077B6] dark:text-[#38BDF8]">{h.num}</span>
@@ -226,13 +226,13 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
       </div>
 
       {/* Right Column: Interactive Bilingual Chat */}
-      <div className="lg:col-span-2 bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-[540px] sm:h-[620px] overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <div className="lg:col-span-2 bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-sm flex flex-col h-[540px] sm:h-[620px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-100 dark:border-neutral-800 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
               {lang === 'kn' ? 'ಲೋಕ್ AI ಸಹಾಯಕ (ಕನ್ನಡ)' : 'Lok AI Civic Assistant (English)'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-500 dark:text-neutral-400">
               Grounded in real-time reports and Bengaluru ward numbers
             </p>
           </div>
@@ -253,7 +253,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm whitespace-pre-line leading-relaxed ${
                   msg.sender === 'user'
                     ? 'bg-[#0077B6] text-white rounded-br-sm'
-                    : 'bg-slate-100 dark:bg-[#0E182D] text-slate-800 dark:text-slate-100 rounded-bl-sm border border-slate-200/60 dark:border-slate-800'
+                    : 'bg-slate-100 dark:bg-[#1C1C1C] text-slate-800 dark:text-neutral-100 rounded-bl-sm border border-slate-200/60 dark:border-neutral-800'
                 }`}
               >
                 {msg.text}
@@ -264,7 +264,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
         </div>
 
         {/* Quick Prompt Chips */}
-        <div className="px-4 py-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="px-4 py-2.5 border-t border-slate-100 dark:border-neutral-800 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {quickChips.map((chip) => (
             <button
               key={chip}
@@ -283,7 +283,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
             e.preventDefault();
             sendMessage();
           }}
-          className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2.5 bg-slate-50/60 dark:bg-[#0E182D]"
+          className="p-4 border-t border-slate-100 dark:border-neutral-800 flex items-center gap-2.5 bg-slate-50/60 dark:bg-[#0B0B0B]"
         >
           <input
             type="text"
@@ -294,7 +294,7 @@ export default function LokAiScreen({ issues, user, locality, onSelectIssue }) {
                 ? 'ಬೆಂಗಳೂರು ನಾಗರಿಕ ಸಮಸ್ಯೆಗಳ ಬಗ್ಗೆ ಕೇಳಿ...'
                 : 'Ask about issues, priorities, or ward helplines...'
             }
-            className="flex-1 px-4 py-3 rounded-full bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+            className="flex-1 px-4 py-3 rounded-full bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
           />
           <button
             type="submit"

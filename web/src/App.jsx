@@ -89,6 +89,10 @@ export default function App() {
     const root = document.documentElement;
     if (darkMode) root.classList.add('dark');
     else root.classList.remove('dark');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', darkMode ? '#000000' : '#0077B6');
+    }
     saveDarkMode(darkMode);
   }, [darkMode]);
 
@@ -436,7 +440,7 @@ export default function App() {
   const unreadAlertsCount = alerts.filter((a) => !a.read).length;
 
   return (
-    <div className="min-h-screen bg-[#F6F9FC] dark:bg-[#0B1324] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen bg-[#F6F9FC] dark:bg-black text-slate-900 dark:text-[#F5F5F5] transition-colors">
       {/* Startup Welcome Splash */}
       <WelcomeSplash visible={showSplash} onSkip={() => setShowSplash(false)} />
 
@@ -601,7 +605,7 @@ export default function App() {
       {/* Floating Toast Notification */}
       {toast && (
         <div className="fixed bottom-20 lg:bottom-6 right-4 z-[60] max-w-sm">
-          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-[#152038] text-white shadow-2xl border border-slate-700 text-xs font-semibold">
+          <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-[#141414] text-white shadow-2xl border border-slate-700 dark:border-neutral-800 text-xs font-semibold">
             {toast.type === 'success' ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             ) : toast.type === 'warning' || toast.type === 'error' ? (
@@ -613,7 +617,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="ml-1 text-slate-400 hover:text-white"
+              className="ml-1 text-slate-400 dark:text-neutral-400 hover:text-white"
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -184,7 +184,7 @@ export function getStatusBadgeClasses(status) {
         label: 'Open',
         pinHex: '#64748B',
         badgeCls:
-          'bg-[#EDF3F8] text-[#64748B] border-[#E2E8F0] dark:bg-[#111C33] dark:text-[#94A3B8] dark:border-[#233354]',
+          'bg-[#EDF3F8] text-[#64748B] border-[#E2E8F0] dark:bg-[#1C1C1C] dark:text-[#A3A3A3] dark:border-[#333333]',
         dotCls: 'bg-[#64748B]',
       };
   }

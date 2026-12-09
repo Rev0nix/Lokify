@@ -233,7 +233,7 @@ export default function CivicMap({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg bg-slate-900 ${
+      className={`relative w-full overflow-hidden rounded-3xl border border-slate-200 dark:border-neutral-800 shadow-lg bg-slate-900 dark:bg-black ${
         compactHeight ? 'h-[480px] sm:h-[580px]' : 'h-[calc(100vh-145px)] min-h-[480px]'
       }`}
     >
@@ -241,7 +241,7 @@ export default function CivicMap({
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
       {/* Top Left Status Legend Pill */}
-      <div className="absolute top-3 left-3 z-[400] hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#152038]/95 backdrop-blur-md shadow-md border border-slate-200/80 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+      <div className="absolute top-3 left-3 z-[400] hidden sm:flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#141414]/95 backdrop-blur-md shadow-md border border-slate-200/80 dark:border-neutral-800 text-[11px] font-semibold text-slate-700 dark:text-neutral-200">
         <span className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Open
         </span>
@@ -262,7 +262,7 @@ export default function CivicMap({
           type="button"
           onClick={handleResetNorth}
           title="Center on Bengaluru / GPS"
-          className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#152038]/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#0077B6] transition-colors"
+          className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#141414]/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-neutral-800 flex items-center justify-center text-slate-700 dark:text-neutral-200 hover:text-[#0077B6] transition-colors"
         >
           <Compass className="w-5 h-5" />
         </button>
@@ -274,7 +274,7 @@ export default function CivicMap({
           className={`w-11 h-11 rounded-2xl backdrop-blur-md shadow-md border flex items-center justify-center transition-colors ${
             layerMenuOpen
               ? 'bg-[#0077B6] text-white border-[#0077B6]'
-              : 'bg-white/95 dark:bg-[#152038]/95 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:text-[#0077B6]'
+              : 'bg-white/95 dark:bg-[#141414]/95 text-slate-700 dark:text-neutral-200 border-slate-200 dark:border-neutral-800 hover:text-[#0077B6]'
           }`}
         >
           <Layers className="w-5 h-5" />
@@ -284,17 +284,17 @@ export default function CivicMap({
           type="button"
           onClick={handleRecenterGps}
           title="My Location"
-          className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#152038]/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[#0077B6] dark:text-[#38BDF8] hover:bg-sky-50 dark:hover:bg-[#1C2A48] transition-colors"
+          className="w-11 h-11 rounded-2xl bg-white/95 dark:bg-[#141414]/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-neutral-800 flex items-center justify-center text-[#0077B6] dark:text-[#38BDF8] hover:bg-sky-50 dark:hover:bg-[#222222] transition-colors"
         >
           <Crosshair className="w-5 h-5" />
         </button>
 
-        <div className="flex flex-col rounded-2xl overflow-hidden bg-white/95 dark:bg-[#152038]/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-slate-700">
+        <div className="flex flex-col rounded-2xl overflow-hidden bg-white/95 dark:bg-[#141414]/95 backdrop-blur-md shadow-md border border-slate-200 dark:border-neutral-800">
           <button
             type="button"
             onClick={() => mapRef.current?.zoomIn()}
             title="Zoom in"
-            className="w-11 h-10 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E2E4F] border-b border-slate-200/70 dark:border-slate-700"
+            className="w-11 h-10 flex items-center justify-center text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-[#222222] border-b border-slate-200/70 dark:border-neutral-800"
           >
             <Plus className="w-4 h-4" />
           </button>
@@ -302,7 +302,7 @@ export default function CivicMap({
             type="button"
             onClick={() => mapRef.current?.zoomOut()}
             title="Zoom out"
-            className="w-11 h-10 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E2E4F]"
+            className="w-11 h-10 flex items-center justify-center text-slate-700 dark:text-neutral-200 hover:bg-slate-100 dark:hover:bg-[#222222]"
           >
             <Minus className="w-4 h-4" />
           </button>
@@ -311,9 +311,9 @@ export default function CivicMap({
 
       {/* Layer Switcher Drawer */}
       {layerMenuOpen && (
-        <div className="absolute top-3 right-16 z-[410] w-64 rounded-2xl bg-white/98 dark:bg-[#152038]/98 backdrop-blur-md shadow-2xl border border-slate-200 dark:border-slate-700 p-3 space-y-1.5">
-          <div className="flex items-center justify-between px-1 pb-1 border-b border-slate-100 dark:border-slate-800">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="absolute top-3 right-16 z-[410] w-64 rounded-2xl bg-white/98 dark:bg-[#141414]/98 backdrop-blur-md shadow-2xl border border-slate-200 dark:border-neutral-800 p-3 space-y-1.5">
+          <div className="flex items-center justify-between px-1 pb-1 border-b border-slate-100 dark:border-neutral-800">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
               Map Style
             </span>
             <button
@@ -337,7 +337,7 @@ export default function CivicMap({
                 className={`w-full text-left px-3 py-2 rounded-xl border transition-all ${
                   active
                     ? 'bg-sky-50 dark:bg-sky-900/30 border-[#0077B6] text-[#0077B6] dark:text-sky-300'
-                    : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#1E2E4F] text-slate-700 dark:text-slate-200'
+                    : 'border-transparent hover:bg-slate-50 dark:hover:bg-[#222222] text-slate-700 dark:text-neutral-200'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -353,7 +353,7 @@ export default function CivicMap({
 
       {/* Selected Issue Floating Preview Card */}
       {selectedIssue && (
-        <div className="absolute bottom-3 left-3 right-3 sm:left-4 sm:right-auto sm:w-[390px] z-[400] bg-white/95 dark:bg-[#152038]/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-3.5">
+        <div className="absolute bottom-3 left-3 right-3 sm:left-4 sm:right-auto sm:w-[390px] z-[400] bg-white/95 dark:bg-[#141414]/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200 dark:border-neutral-800 p-3.5">
           <div className="flex items-start gap-3">
             <img
               src={
@@ -361,7 +361,7 @@ export default function CivicMap({
                 getCategoryIllustrationUrl(selectedIssue.categoryId)
               }
               alt={selectedIssue.title}
-              className="w-20 h-20 rounded-xl object-cover shrink-0 bg-slate-100 dark:bg-slate-800"
+              className="w-20 h-20 rounded-xl object-cover shrink-0 bg-slate-100 dark:bg-neutral-900"
             />
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
@@ -379,7 +379,7 @@ export default function CivicMap({
               <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">
                 {selectedIssue.title}
               </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1 truncate mt-0.5">
                 <MapPin className="w-3 h-3 text-[#0077B6] shrink-0" />
                 <span className="truncate">{selectedAddress}</span>
               </p>
@@ -390,14 +390,14 @@ export default function CivicMap({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-neutral-800">
             <button
               type="button"
               onClick={() => onToggleUpvote?.(selectedIssue)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${
                 upvotedIds?.has(selectedIssue.id)
                   ? 'bg-[#0077B6] text-white'
-                  : 'bg-slate-100 dark:bg-[#1C2A48] text-slate-700 dark:text-slate-200 hover:bg-sky-50'
+                  : 'bg-slate-100 dark:bg-[#222222] text-slate-700 dark:text-neutral-200 hover:bg-sky-50'
               }`}
             >
               <ThumbsUp className="w-3.5 h-3.5" />
@@ -491,7 +491,7 @@ export function MiniLeafletMap({
   return (
     <div
       ref={containerRef}
-      className={`w-full ${heightClass} rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 z-0`}
+      className={`w-full ${heightClass} rounded-2xl overflow-hidden border border-slate-200 dark:border-neutral-800 z-0`}
     />
   );
 }

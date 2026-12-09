@@ -36,7 +36,7 @@ export default function MyReportsScreen({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+      <div className="bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
             <button
@@ -46,13 +46,13 @@ export default function MyReportsScreen({
             >
               Profile
             </button>
-            <span className="text-xs text-slate-400">/</span>
-            <span className="text-xs font-bold text-slate-500">My Reports</span>
+            <span className="text-xs text-slate-400 dark:text-neutral-500">/</span>
+            <span className="text-xs font-bold text-slate-500 dark:text-neutral-400">My Reports</span>
           </div>
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">
             My Civic Submissions
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5">
             {myIssues.length} submitted • {resolvedCount} fixed by ward teams
           </p>
         </div>
@@ -68,12 +68,12 @@ export default function MyReportsScreen({
       </div>
 
       {myIssues.length === 0 ? (
-        <div className="bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 p-10 text-center">
+        <div className="bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 p-10 text-center">
           <FileText className="w-10 h-10 text-[#0077B6] mx-auto mb-3 opacity-80" />
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             You haven&apos;t reported any issues yet
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1 max-w-md mx-auto">
             Spot a pothole, broken streetlight, or garbage pile? Tap the ocean-blue + button to report it directly to ward engineers.
           </p>
           <button
@@ -91,12 +91,12 @@ export default function MyReportsScreen({
             <article
               key={issue.id}
               onClick={() => onSelectIssue(issue)}
-              className="bg-white dark:bg-[#152038] rounded-3xl border border-slate-200 dark:border-slate-800 p-4 flex gap-4 cursor-pointer hover:border-[#0077B6]/50 hover:shadow-md transition-all"
+              className="bg-white dark:bg-[#141414] rounded-3xl border border-slate-200 dark:border-neutral-800 p-4 flex gap-4 cursor-pointer hover:border-[#0077B6]/50 hover:shadow-md transition-all"
             >
               <img
                 src={issue.photoUrl || getCategoryIllustrationUrl(issue.categoryId)}
                 alt={issue.title}
-                className="w-24 h-24 rounded-2xl object-cover shrink-0 bg-slate-100 dark:bg-slate-900"
+                className="w-24 h-24 rounded-2xl object-cover shrink-0 bg-slate-100 dark:bg-neutral-900"
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
@@ -108,7 +108,7 @@ export default function MyReportsScreen({
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate mt-1">
                   {issue.title}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate mt-1">
+                <p className="text-xs text-slate-500 dark:text-neutral-400 flex items-center gap-1 truncate mt-1">
                   <MapPin className="w-3 h-3 text-[#0077B6] shrink-0" />
                   <span className="truncate">
                     {addresses[issue.id] ||
@@ -117,7 +117,7 @@ export default function MyReportsScreen({
                 </p>
                 <div className="mt-2.5 flex items-center justify-between gap-2">
                   <StatusBadge status={issue.status} />
-                  <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-3 text-[11px] text-slate-500 dark:text-neutral-400">
                     <span className="inline-flex items-center gap-1">
                       <ThumbsUp className="w-3 h-3" /> {issue.upvotes}
                     </span>

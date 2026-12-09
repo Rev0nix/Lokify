@@ -66,22 +66,22 @@ export default function IssueDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-      <div className="w-full max-w-2xl bg-white dark:bg-[#152038] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[94vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl bg-white dark:bg-[#141414] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-neutral-800 max-h-[94vh] flex flex-col overflow-hidden">
         {/* Hero Image Header */}
-        <div className="relative h-56 sm:h-64 bg-slate-900 shrink-0">
+        <div className="relative h-56 sm:h-64 bg-black shrink-0">
           <img
             src={issue.photoUrl || getCategoryIllustrationUrl(issue.categoryId)}
             alt={issue.title}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close issue details"
-            className="absolute top-4 right-4 p-2 rounded-full bg-slate-950/60 hover:bg-slate-950 text-white backdrop-blur"
+            className="absolute top-4 right-4 p-2 rounded-full bg-black/65 hover:bg-black text-white backdrop-blur"
           >
             <X className="w-5 h-5" />
           </button>
@@ -107,7 +107,7 @@ export default function IssueDetailModal({
           {/* Status + Metadata */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <StatusBadge status={issue.status} />
-            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-neutral-400">
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 {getRelativeTime(issue.createdAt)}
@@ -121,8 +121,8 @@ export default function IssueDetailModal({
           </div>
 
           {/* 4-Stage Progress Timeline */}
-          <div className="rounded-2xl bg-slate-50 dark:bg-[#0E182D] border border-slate-200/70 dark:border-slate-800 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+          <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0B0B] border border-slate-200/70 dark:border-neutral-800 p-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 mb-3">
               Resolution Progress
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -134,7 +134,7 @@ export default function IssueDetailModal({
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold mb-1.5 transition-colors ${
                         done
                           ? 'bg-[#0077B6] text-white shadow-sm'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+                          : 'bg-slate-200 dark:bg-neutral-800 text-slate-400 dark:text-neutral-500'
                       }`}
                     >
                       {done ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
@@ -143,7 +143,7 @@ export default function IssueDetailModal({
                       className={`text-[10px] font-semibold leading-tight ${
                         done
                           ? 'text-slate-900 dark:text-white'
-                          : 'text-slate-400 dark:text-slate-500'
+                          : 'text-slate-400 dark:text-neutral-500'
                       }`}
                     >
                       {stage === 'Open' ? 'Reported' : stage}
@@ -156,10 +156,10 @@ export default function IssueDetailModal({
 
           {/* Description */}
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400 mb-1.5">
               Citizen Description
             </h3>
-            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+            <p className="text-sm text-slate-700 dark:text-neutral-200 leading-relaxed whitespace-pre-line">
               {issue.description || 'No additional description was provided by the reporter.'}
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function IssueDetailModal({
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-colors ${
                 isUpvoted
                   ? 'bg-[#0077B6] text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-[#1C2A48] text-slate-700 dark:text-slate-200 hover:bg-sky-50'
+                  : 'bg-slate-100 dark:bg-[#222222] text-slate-700 dark:text-neutral-200 hover:bg-sky-50'
               }`}
             >
               <ThumbsUp className="w-4 h-4" />
@@ -185,7 +185,7 @@ export default function IssueDetailModal({
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold transition-colors ${
                 isFollowed
                   ? 'bg-sky-100 dark:bg-sky-900/40 text-[#0077B6] dark:text-sky-300 border border-sky-300 dark:border-sky-700'
-                  : 'bg-slate-100 dark:bg-[#1C2A48] text-slate-700 dark:text-slate-200 hover:bg-sky-50'
+                  : 'bg-slate-100 dark:bg-[#222222] text-slate-700 dark:text-neutral-200 hover:bg-sky-50'
               }`}
             >
               {isFollowed ? <BellOff className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
@@ -195,7 +195,7 @@ export default function IssueDetailModal({
             <button
               type="button"
               onClick={() => onShare(issue)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-[#1C2A48] text-slate-700 dark:text-slate-200 hover:bg-sky-50 text-xs font-bold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-100 dark:bg-[#222222] text-slate-700 dark:text-neutral-200 hover:bg-sky-50 text-xs font-bold transition-colors"
             >
               <Share2 className="w-4 h-4" />
               <span>Share</span>
@@ -209,7 +209,7 @@ export default function IssueDetailModal({
                 <p className="text-xs font-bold text-slate-900 dark:text-white">
                   Verify Work on Ground
                 </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                <p className="text-[11px] text-slate-600 dark:text-neutral-300">
                   Is this issue completely resolved on site?
                 </p>
               </div>
@@ -242,7 +242,7 @@ export default function IssueDetailModal({
           {/* Location Mini-Map */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 min-w-0">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-neutral-200 min-w-0">
                 <MapPin className="w-4 h-4 text-[#0077B6] shrink-0" />
                 <span className="truncate">
                   {address || `${issue.latitude?.toFixed(4)}, ${issue.longitude?.toFixed(4)}`}
@@ -268,13 +268,13 @@ export default function IssueDetailModal({
 
           {/* BBMP Officer Resolution Controls */}
           {isOfficer && (
-            <div className="rounded-2xl bg-slate-900 dark:bg-[#0B1324] text-white p-4 space-y-3 border border-slate-800">
+            <div className="rounded-2xl bg-slate-900 dark:bg-[#0A0A0A] text-white p-4 space-y-3 border border-slate-800 dark:border-neutral-800">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300">
                   <ShieldCheck className="w-4 h-4" />
                   Officer Status Control
                 </span>
-                <span className="text-[10px] text-slate-400">
+                <span className="text-[10px] text-slate-400 dark:text-neutral-400">
                   Sends EmailJS alert on progress/fix
                 </span>
               </div>
@@ -292,7 +292,7 @@ export default function IssueDetailModal({
                       className={`py-2 px-2.5 rounded-xl text-xs font-bold transition-colors ${
                         active
                           ? 'bg-[#0077B6] text-white ring-2 ring-sky-300'
-                          : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                          : 'bg-slate-800 hover:bg-slate-700 dark:bg-[#222222] dark:hover:bg-[#2A2A2A] text-slate-200 dark:text-neutral-200'
                       }`}
                     >
                       {st}
@@ -301,7 +301,7 @@ export default function IssueDetailModal({
                 })}
               </div>
 
-              <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <div className="pt-2 border-t border-slate-800 dark:border-neutral-800 flex items-center justify-between">
                 {!confirmDelete ? (
                   <button
                     type="button"
@@ -326,7 +326,7 @@ export default function IssueDetailModal({
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="px-3 py-1 rounded-full bg-slate-700 text-slate-200 text-xs font-semibold"
+                      className="px-3 py-1 rounded-full bg-slate-700 dark:bg-neutral-800 text-slate-200 text-xs font-semibold"
                     >
                       Cancel
                     </button>

@@ -1,15 +1,14 @@
 {
-  "version": "2.1.9",
-  "versionCode": 20109,
-  "releaseName": "Lokify v2.1.9 – Hardened Release Signing & CI Guard",
+  "version": "2.1.10",
+  "versionCode": 20110,
+  "releaseName": "Lokify v2.1.10 – Black Dark Theme on Web",
   "releaseDate": "2026-12-10",
-  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.9/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.10/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Enabled Firebase Authentication (Google Sign-In, Email/Password, and password reset) in the Lokify web app.",
-    "Externalized Android release signing credentials via GitHub Actions secrets and untracked local properties.",
-    "Added CI release guard to prevent overwriting existing GitHub Releases or moving existing tags.",
-    "Updated project documentation and preserved all v2.1.8 civic reporting, Firebase Google Sign-In, and dark UI features."
+    "Updated Lokify Web dark mode from deep navy/slate to pure black (#000000) and neutral charcoal surfaces (#0A0A0A, #0B0B0B, #141414, #222222) matching Android.",
+    "Updated web browser theme-color meta tag dynamically to #000000 in dark mode and refreshed the Profile appearance label.",
+    "Preserved Firebase Auth, Supabase civic issue tracking, Ocean Blue accents, and Android release signing."
   ],
   "forceUpdate": false
 }

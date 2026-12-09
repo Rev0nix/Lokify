@@ -118,7 +118,7 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#111C33]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-neutral-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         {/* Left: Brand & Locality pill */}
         <div className="flex items-center gap-3 min-w-0">
@@ -140,7 +140,7 @@ export function Header({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 -mt-0.5 hidden sm:block">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-neutral-400 -mt-0.5 hidden sm:block">
                 Report • Track • Improve
               </p>
             </div>
@@ -151,7 +151,7 @@ export function Header({
             type="button"
             onClick={onRefreshLocation}
             title="Refresh current GPS locality"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-50 dark:bg-[#152038] dark:hover:bg-[#1C2A48] text-slate-700 dark:text-slate-200 text-xs font-semibold border border-slate-200/70 dark:border-slate-700/70 transition-colors max-w-[190px] sm:max-w-[230px]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-50 dark:bg-[#161616] dark:hover:bg-[#222222] text-slate-700 dark:text-neutral-200 text-xs font-semibold border border-slate-200/70 dark:border-neutral-800 transition-colors max-w-[190px] sm:max-w-[230px]"
           >
             <MapPin className="w-3.5 h-3.5 text-[#0077B6] dark:text-[#38BDF8] shrink-0" />
             <span className="truncate">{locality || 'Bengaluru'}</span>
@@ -162,7 +162,7 @@ export function Header({
         </div>
 
         {/* Center: Desktop Navigation Tabs */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-[#152038] p-1 rounded-2xl border border-slate-200/60 dark:border-slate-800">
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 dark:bg-[#161616] p-1 rounded-2xl border border-slate-200/60 dark:border-neutral-800">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -174,7 +174,7 @@ export function Header({
                 className={`relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                   active
                     ? 'bg-[#0077B6] text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0077B6] dark:hover:text-sky-300 hover:bg-white/70 dark:hover:bg-[#1E2E4F]'
+                    : 'text-slate-600 dark:text-neutral-300 hover:text-[#0077B6] dark:hover:text-sky-300 hover:bg-white/70 dark:hover:bg-[#222222]'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -200,7 +200,7 @@ export function Header({
             target="_blank"
             rel="noopener noreferrer"
             title="Download Lokify Android APK"
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#0077B6] hover:text-[#0077B6] dark:hover:text-sky-300 transition-colors"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-neutral-200 hover:border-[#0077B6] hover:text-[#0077B6] dark:hover:text-sky-300 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Android App</span>
@@ -220,7 +220,7 @@ export function Header({
             type="button"
             onClick={() => onTabChange('alerts')}
             aria-label="Alerts"
-            className="lg:hidden relative p-2 rounded-full bg-slate-100 dark:bg-[#152038] text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-[#1E2E4F] transition-colors"
+            className="lg:hidden relative p-2 rounded-full bg-slate-100 dark:bg-[#161616] text-slate-700 dark:text-neutral-200 hover:bg-sky-50 dark:hover:bg-[#222222] transition-colors"
           >
             <Bell className="w-5 h-5" />
             {unreadAlertsCount > 0 && (
@@ -273,7 +273,7 @@ export function BottomNav({ activeTab, onTabChange, onOpenReport }) {
         className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-1.5 transition-colors ${
           active
             ? 'text-[#0077B6] dark:text-[#38BDF8]'
-            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+            : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
         }`}
       >
         <Icon className={`w-5 h-5 ${active ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
@@ -285,7 +285,7 @@ export function BottomNav({ activeTab, onTabChange, onOpenReport }) {
   };
 
   return (
-    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#111C33]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-[env(safe-area-inset-bottom)]">
+    <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#0A0A0A]/95 backdrop-blur-md border-t border-slate-200 dark:border-neutral-800 px-2 pb-[env(safe-area-inset-bottom)]">
       <div className="max-w-md mx-auto h-16 flex items-center justify-around relative">
         {leftItems.map(renderTab)}
 
@@ -295,7 +295,7 @@ export function BottomNav({ activeTab, onTabChange, onOpenReport }) {
             type="button"
             onClick={onOpenReport}
             aria-label="Report civic issue"
-            className="-mt-6 w-14 h-14 rounded-full bg-[#0077B6] hover:bg-[#005F92] text-white shadow-lg shadow-sky-900/30 ring-4 ring-white dark:ring-[#111C33] flex items-center justify-center transition-transform active:scale-95"
+            className="-mt-6 w-14 h-14 rounded-full bg-[#0077B6] hover:bg-[#005F92] text-white shadow-lg shadow-sky-900/30 ring-4 ring-white dark:ring-[#0A0A0A] flex items-center justify-center transition-transform active:scale-95"
           >
             <Plus className="w-7 h-7 stroke-[2.6]" />
           </button>
@@ -334,16 +334,16 @@ export function GoogleAccountModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white dark:bg-[#152038] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+    <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white dark:bg-[#141414] rounded-3xl shadow-2xl border border-slate-200 dark:border-neutral-800 overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-neutral-800">
           <div className="flex items-center gap-2.5">
             <GoogleGLogo size={20} />
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Choose an account
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-neutral-400">
                 to continue to Lokify
               </p>
             </div>
@@ -351,7 +351,7 @@ export function GoogleAccountModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-neutral-800"
           >
             <X className="w-4 h-4" />
           </button>
@@ -363,7 +363,7 @@ export function GoogleAccountModal({
               key={acc.email}
               type="button"
               onClick={() => onSelectAccount(acc)}
-              className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-sky-50 dark:hover:bg-[#1E2E4F] border border-transparent hover:border-sky-200 dark:hover:border-sky-800 transition-all text-left"
+              className="w-full flex items-center gap-3 p-3 rounded-2xl hover:bg-sky-50 dark:hover:bg-[#222222] border border-transparent hover:border-sky-200 dark:hover:border-sky-800 transition-all text-left"
             >
               <img
                 src={acc.avatar || buildAvatarUrl(acc.name)}
@@ -374,7 +374,7 @@ export function GoogleAccountModal({
                 <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">
                   {acc.name}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-slate-500 dark:text-neutral-400 truncate">
                   {acc.email}
                 </p>
               </div>
@@ -384,9 +384,9 @@ export function GoogleAccountModal({
 
         <form
           onSubmit={handleSubmit}
-          className="px-5 py-4 bg-slate-50 dark:bg-[#0E182D] border-t border-slate-100 dark:border-slate-800 space-y-2.5"
+          className="px-5 py-4 bg-slate-50 dark:bg-[#0B0B0B] border-t border-slate-100 dark:border-neutral-800 space-y-2.5"
         >
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <p className="text-xs font-semibold text-slate-600 dark:text-neutral-300">
             Use another Google email
           </p>
           <input
@@ -395,14 +395,14 @@ export function GoogleAccountModal({
             value={customEmail}
             onChange={(e) => setCustomEmail(e.target.value)}
             placeholder="name@gmail.com"
-            className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+            className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
           />
           <input
             type="text"
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}
             placeholder="Full Name (optional)"
-            className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-[#152038] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
+            className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0077B6]"
           />
           <button
             type="submit"
