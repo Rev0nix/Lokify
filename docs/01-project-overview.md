@@ -17,5 +17,5 @@
 
 ## Current Release Metadata (`version.json`)
 
-- **Version:** `2.1.11` (`versionCode: 20111`)
+- **Version:** `2.2.0` (`versionCode: 20200`)
 - **APK Artifact:** `Lokify.apk` (published via GitHub Releases)

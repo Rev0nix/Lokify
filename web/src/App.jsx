@@ -474,14 +474,6 @@ export default function App() {
                 onShareIssue={handleShareIssue}
                 onExportCsv={handleExportCsv}
                 isLoading={isLoadingIssues}
-                mapLayer={mapLayer}
-                onChangeMapLayer={(next) => {
-                  setMapLayer(next);
-                  saveStoredMapLayer(next);
-                }}
-                userLat={userLat}
-                userLng={userLng}
-                onRefreshLocation={refreshLocation}
               />
             )}
 

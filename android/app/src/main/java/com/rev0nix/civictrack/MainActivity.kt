@@ -430,16 +430,8 @@ fun LokifyApp(
                         "feed" -> FeedScreen(
                             issues = issues,
                             addresses = addresses,
-                            userLat = userLat,
-                            userLng = userLng,
                             upvotedIds = upvotedIds,
                             isAdmin = activeUser.isAdmin,
-                            preferredLayer = preferredLayer,
-                            onLayerChanged = { layer ->
-                                preferredLayer = layer
-                                prefs.saveMapLayer(layer)
-                            },
-                            onRefreshLocation = { triggerLocationAcquisition() },
                             onSelectIssue = { selectedIssue = it },
                             onUpvote = { issue ->
                                 if (upvotedIds.contains(issue.id)) {

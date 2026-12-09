@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   Search,
-  List,
-  Map as MapIcon,
   ThumbsUp,
   Share2,
   Download,
@@ -19,10 +17,9 @@ import {
   formatIssueId,
 } from '../lib/civic';
 import { StatusBadge } from './CommonUI';
-import CivicMap from './CivicMap';
 
 /**
- * Community Feed & Officer Command Bar with search, status/category filters, List/Map toggle, and CSV export.
+ * Community Feed & Officer Command Bar with search, category filters, and CSV export.
  */
 export default function FeedScreen({
   issues,
@@ -35,45 +32,14 @@ export default function FeedScreen({
   onShareIssue,
   onExportCsv,
   isLoading,
-  mapLayer,
-  onChangeMapLayer,
-  userLat,
-  userLng,
-  onRefreshLocation,
 }) {
-  const [viewMode, setViewMode] = useState('list'); // 'list' | 'map'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(0); // 0 = All
-  const [selectedStatus, setSelectedStatus] = useState('all'); // 'all' | 'open' | 'active' | 'fixed'
-
-  const stats = useMemo(() => {
-    let open = 0;
-    let active = 0;
-    let fixed = 0;
-    issues.forEach((item) => {
-      const s = (item.status || 'Open').toLowerCase();
-      if (s === 'fixed' || s === 'resolved') fixed += 1;
-      else if (s === 'in progress' || s === 'under review') active += 1;
-      else open += 1;
-    });
-    return { total: issues.length, open, active, fixed };
-  }, [issues]);
 
   const filteredIssues = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return issues.filter((item) => {
       if (selectedCategory !== 0 && Number(item.categoryId) !== selectedCategory) {
-        return false;
-      }
-
-      const s = (item.status || 'Open').toLowerCase();
-      if (selectedStatus === 'open' && (s === 'fixed' || s === 'resolved' || s === 'in progress' || s === 'under review')) {
-        return false;
-      }
-      if (selectedStatus === 'active' && s !== 'in progress' && s !== 'under review') {
-        return false;
-      }
-      if (selectedStatus === 'fixed' && s !== 'fixed' && s !== 'resolved') {
         return false;
       }
 
@@ -89,12 +55,11 @@ export default function FeedScreen({
         idStr.includes(q)
       );
     });
-  }, [issues, searchQuery, selectedCategory, selectedStatus, addresses]);
+  }, [issues, searchQuery, selectedCategory, addresses]);
 
   const resetFilters = () => {
     setSearchQuery('');
     setSelectedCategory(0);
-    setSelectedStatus('all');
   };
 
   return (
@@ -127,95 +92,16 @@ export default function FeedScreen({
         </div>
       )}
 
-      {/* Summary Stat Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          {
-            id: 'all',
-            label: 'Total Issues',
-            count: stats.total,
-            accent: 'text-[#0077B6] dark:text-[#38BDF8]',
-            ring: selectedStatus === 'all' ? 'ring-2 ring-[#0077B6]' : '',
-          },
-          {
-            id: 'open',
-            label: 'Open',
-            count: stats.open,
-            accent: 'text-rose-600 dark:text-rose-400',
-            ring: selectedStatus === 'open' ? 'ring-2 ring-rose-500' : '',
-          },
-          {
-            id: 'active',
-            label: 'Active Work',
-            count: stats.active,
-            accent: 'text-amber-600 dark:text-amber-400',
-            ring: selectedStatus === 'active' ? 'ring-2 ring-amber-500' : '',
-          },
-          {
-            id: 'fixed',
-            label: 'Fixed',
-            count: stats.fixed,
-            accent: 'text-emerald-600 dark:text-emerald-400',
-            ring: selectedStatus === 'fixed' ? 'ring-2 ring-emerald-500' : '',
-          },
-        ].map((card) => (
-          <button
-            key={card.id}
-            type="button"
-            onClick={() =>
-              setSelectedStatus((prev) => (prev === card.id ? 'all' : card.id))
-            }
-            className={`text-left bg-white dark:bg-[#141414] rounded-2xl p-4 border border-slate-200/80 dark:border-neutral-800 shadow-sm hover:shadow-md transition-all ${card.ring}`}
-          >
-            <p className="text-xs font-semibold text-slate-500 dark:text-neutral-400">
-              {card.label}
-            </p>
-            <p className={`text-2xl sm:text-3xl font-extrabold mt-1 ${card.accent}`}>
-              {card.count}
-            </p>
-          </button>
-        ))}
-      </div>
-
-      {/* Search Bar + List / Map Toggle */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by issue title, locality, category, or LKF ID..."
-            className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#0077B6] shadow-sm"
-          />
-        </div>
-
-        <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 shadow-sm self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={() => setViewMode('list')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-              viewMode === 'list'
-                ? 'bg-[#0077B6] text-white'
-                : 'text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-[#222222]'
-            }`}
-          >
-            <List className="w-4 h-4" />
-            <span>List</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('map')}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-              viewMode === 'map'
-                ? 'bg-[#0077B6] text-white'
-                : 'text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-[#222222]'
-            }`}
-          >
-            <MapIcon className="w-4 h-4" />
-            <span>Map</span>
-          </button>
-        </div>
+      {/* Search Bar */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search by issue title, locality, category, or LKF ID..."
+          className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#0077B6] shadow-sm"
+        />
       </div>
 
       {/* Category Filter Chips */}
@@ -260,20 +146,6 @@ export default function FeedScreen({
             />
           ))}
         </div>
-      ) : viewMode === 'map' ? (
-        <CivicMap
-          issues={filteredIssues}
-          addresses={addresses}
-          userLat={userLat}
-          userLng={userLng}
-          mapLayer={mapLayer}
-          onChangeMapLayer={onChangeMapLayer}
-          onSelectIssue={onSelectIssue}
-          onRefreshLocation={onRefreshLocation}
-          upvotedIds={upvotedIds}
-          onToggleUpvote={onToggleUpvote}
-          compactHeight
-        />
       ) : filteredIssues.length === 0 ? (
         <div className="rounded-3xl bg-white dark:bg-[#141414] border border-slate-200 dark:border-neutral-800 p-10 text-center">
           <Sparkles className="w-10 h-10 text-[#0077B6] mx-auto mb-3 opacity-80" />

@@ -1,14 +1,14 @@
 {
-  "version": "2.1.11",
-  "versionCode": 20111,
-  "releaseName": "Lokify v2.1.11 – Ocean Blue Accent & Black Dark Theme",
+  "version": "2.2.0",
+  "versionCode": 20200,
+  "releaseName": "Lokify v2.2.0 – Streamlined Feed, Ocean Blue & Black Dark UI",
   "releaseDate": "2026-12-10",
-  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.11/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.2.0/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Restored Sea/Ocean Blue (#0077B6 / #0EA5E9 / #38BDF8) primary and accent colors across the Android app while preserving the pure black dark theme.",
-    "Updated Android Assigned/Acknowledged map marker colors and default avatar accent to Ocean Blue matching Lokify Web.",
-    "Preserved all v2.1.10 pure black dark theme updates on Web, Firebase Auth, Supabase live sync, and release signing."
+    "Streamlined the Community Feed on both Android and Web by removing the Total/Open/Active/Fixed stat cards and List/Map toggle (dedicated Live Map tab remains).",
+    "Restored Sea/Ocean Blue (#0077B6 / #0EA5E9 / #38BDF8) primary and accent colors across Android while preserving the pure black dark theme.",
+    "Applied pure black (#000000) and neutral charcoal surfaces across all Web dark mode screens, modals, and navigation bars."
   ],
   "forceUpdate": false
 }

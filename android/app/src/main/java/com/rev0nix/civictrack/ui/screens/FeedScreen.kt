@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -23,10 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbUp
@@ -60,7 +57,6 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.rev0nix.civictrack.model.CIVIC_CATEGORIES
 import com.rev0nix.civictrack.model.CivicIssue
-import com.rev0nix.civictrack.model.MapLayerType
 import com.rev0nix.civictrack.model.formatIssueId
 import com.rev0nix.civictrack.model.getCategoryIllustrationUrl
 import com.rev0nix.civictrack.model.getCategoryName
@@ -72,13 +68,8 @@ import com.rev0nix.civictrack.ui.components.StatusBadge
 fun FeedScreen(
     issues: List<CivicIssue>,
     addresses: Map<String, String>,
-    userLat: Double?,
-    userLng: Double?,
     upvotedIds: Set<String>,
     isAdmin: Boolean,
-    preferredLayer: MapLayerType,
-    onLayerChanged: (MapLayerType) -> Unit,
-    onRefreshLocation: () -> Unit,
     onSelectIssue: (CivicIssue) -> Unit,
     onUpvote: (CivicIssue) -> Unit,
     onShareIssue: (CivicIssue) -> Unit,
@@ -90,12 +81,6 @@ fun FeedScreen(
     var activeStatus by remember { mutableStateOf("All") }
     var searchQuery by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
-    var viewMode by remember { mutableStateOf("list") }
-
-    val totalCount = issues.size
-    val openCount = issues.count { it.status == "Submitted" || it.status == "Open" }
-    val inProgressCount = issues.count { it.status == "In Progress" }
-    val resolvedCount = issues.count { it.status == "Resolved" }
 
     val filteredIssues = remember(issues, activeCategory, activeStatus, searchQuery, addresses) {
         issues.filter { issue ->
@@ -158,51 +143,25 @@ fun FeedScreen(
                         )
                     }
 
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (showSearch || searchQuery.isNotBlank()) colors.lightLavender else colors.bgSecondary,
+                        border = BorderStroke(
+                            1.dp,
+                            if (showSearch || searchQuery.isNotBlank()) colors.lavenderBorder else colors.border
+                        ),
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showSearch = !showSearch }
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = colors.bgSecondary,
-                            border = BorderStroke(1.dp, colors.border)
-                        ) {
-                            Row(modifier = Modifier.padding(2.dp)) {
-                                ViewModeChip(
-                                    label = "List",
-                                    icon = Icons.AutoMirrored.Filled.List,
-                                    selected = viewMode == "list",
-                                    onClick = { viewMode = "list" }
-                                )
-                                ViewModeChip(
-                                    label = "Map",
-                                    icon = Icons.Default.Map,
-                                    selected = viewMode == "map",
-                                    onClick = { viewMode = "map" }
-                                )
-                            }
-                        }
-
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (showSearch || searchQuery.isNotBlank()) colors.lightLavender else colors.bgSecondary,
-                            border = BorderStroke(
-                                1.dp,
-                                if (showSearch || searchQuery.isNotBlank()) colors.lavenderBorder else colors.border
-                            ),
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable { showSearch = !showSearch }
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    Icons.Default.Search,
-                                    contentDescription = "Search",
-                                    tint = if (showSearch || searchQuery.isNotBlank()) colors.primary else colors.secondaryText,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = "Search",
+                                tint = if (showSearch || searchQuery.isNotBlank()) colors.primary else colors.secondaryText,
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
                 }
@@ -283,17 +242,6 @@ fun FeedScreen(
                             }
                         }
                     }
-                }
-
-                // 4 Statistics Cards
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    MetricTile("TOTAL", totalCount, colors.bgMain, colors.border, colors.secondaryText, colors.primaryText, Modifier.weight(1f))
-                    MetricTile("OPEN", openCount, colors.errorSoft, colors.errorBorder, colors.errorText, colors.errorText, Modifier.weight(1f))
-                    MetricTile("ACTIVE", inProgressCount, colors.warningSoft, colors.warningBorder, colors.warningText, colors.warningText, Modifier.weight(1f))
-                    MetricTile("FIXED", resolvedCount, colors.successSoft, colors.successBorder, colors.successText, colors.successText, Modifier.weight(1f))
                 }
 
                 if (showSearch) {
@@ -405,26 +353,7 @@ fun FeedScreen(
         }
         HorizontalDivider(color = colors.border)
 
-        if (viewMode == "map") {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(12.dp)
-                    .clip(RoundedCornerShape(20.dp))
-            ) {
-                CivicMapView(
-                    userLat = userLat,
-                    userLng = userLng,
-                    issues = filteredIssues,
-                    addresses = addresses,
-                    initialLayer = preferredLayer,
-                    onLayerChanged = onLayerChanged,
-                    onSelectIssue = onSelectIssue,
-                    onRefreshLocation = onRefreshLocation,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        } else if (filteredIssues.isEmpty()) {
+        if (filteredIssues.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -709,70 +638,6 @@ fun FeedScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ViewModeChip(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val colors = LokifyTheme.colors
-    Surface(
-        shape = RoundedCornerShape(9.dp),
-        color = if (selected) colors.cardBg else Color.Transparent,
-        shadowElevation = if (selected) 1.dp else 0.dp,
-        modifier = Modifier
-            .clip(RoundedCornerShape(9.dp))
-            .clickable { onClick() }
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Icon(
-                icon,
-                contentDescription = label,
-                tint = if (selected) colors.primary else colors.secondaryText,
-                modifier = Modifier.size(13.dp)
-            )
-            Text(
-                text = label,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (selected) colors.primary else colors.secondaryText
-            )
-        }
-    }
-}
-
-@Composable
-private fun MetricTile(
-    label: String,
-    count: Int,
-    bg: Color,
-    border: Color,
-    labelColor: Color,
-    valueColor: Color,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = bg,
-        border = BorderStroke(1.dp, border),
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = labelColor, letterSpacing = 0.5.sp)
-            Spacer(Modifier.height(2.dp))
-            Text(count.toString(), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = valueColor)
         }
     }
 }
