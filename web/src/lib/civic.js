@@ -40,6 +40,28 @@ export function mapToDbCategoryId(catId) {
   return catId >= 1 && catId <= 4 ? catId : 1;
 }
 
+const CATEGORY_TAG_REGEX = /\s*\[cat:(\d+)]\s*$/;
+
+export function encodeCategoryFallbackDescription(description, categoryId) {
+  const clean = String(description || '').trim().replace(CATEGORY_TAG_REGEX, '').trim();
+  const num = Number(categoryId);
+  if (num < 5 || num > 8) return clean;
+  return clean ? `${clean}\n[cat:${num}]` : `[cat:${num}]`;
+}
+
+export function extractCategoryAndCleanDescription(rawDescription, dbCategoryId) {
+  const raw = String(rawDescription || '');
+  const match = raw.match(CATEGORY_TAG_REGEX);
+  if (match) {
+    const parsed = Number(match[1]);
+    const cleaned = raw.replace(CATEGORY_TAG_REGEX, '').trim();
+    if (parsed >= 1 && parsed <= 8) {
+      return { categoryId: parsed, description: cleaned };
+    }
+  }
+  return { categoryId: Number(dbCategoryId || 1), description: raw };
+}
+
 export function getCategoryName(categoryId) {
   return CIVIC_CATEGORIES.find((c) => c.id === Number(categoryId))?.label || 'Municipal Issue';
 }

@@ -1,6 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import emailjs from '@emailjs/browser';
-import { buildAvatarUrl, formatDisplayNameFromEmail, mapToDbCategoryId } from './civic';
+import {
+  buildAvatarUrl,
+  encodeCategoryFallbackDescription,
+  extractCategoryAndCleanDescription,
+  formatDisplayNameFromEmail,
+  mapToDbCategoryId,
+} from './civic';
 
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const supabaseAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
@@ -52,11 +58,14 @@ function parseLocationPoint(row) {
     }
   }
 
+  const { categoryId: resolvedCategoryId, description: cleanDescription } =
+    extractCategoryAndCleanDescription(row.description || '', Number(row.category_id || 1));
+
   return {
     id: String(row.id || ''),
     title: row.title || 'Civic Issue',
-    description: row.description || '',
-    categoryId: Number(row.category_id || 1),
+    description: cleanDescription,
+    categoryId: resolvedCategoryId,
     status: row.status || 'Submitted',
     priority: row.priority || 'Low',
     photoUrl: row.photo_url || null,
@@ -140,12 +149,12 @@ export async function createIssue({
 }) {
   if (!supabase) throw new Error('Supabase is not configured in environment.');
   const pointLocation = `POINT(${longitude} ${latitude})`;
-  const dbCategoryId = mapToDbCategoryId(categoryId);
+  const safeCategoryId = Number(categoryId) >= 1 && Number(categoryId) <= 8 ? Number(categoryId) : 1;
 
-  const buildPayload = (catId) => ({
+  const buildPayload = (catId, descText) => ({
     title,
     user_email: userEmail,
-    description,
+    description: descText,
     photo_url: photoUrl || null,
     location: pointLocation,
     category_id: catId,
@@ -155,11 +164,20 @@ export async function createIssue({
     priority,
   });
 
-  const { error } = await supabase.from('issues').insert(buildPayload(dbCategoryId));
+  const { error } = await supabase.from('issues').insert(buildPayload(safeCategoryId, description));
   if (error) {
     if (error.message?.includes('issues_category_id_fkey') || error.code === '23503') {
-      const retry = await supabase.from('issues').insert(buildPayload(1));
-      if (retry.error) throw new Error(retry.error.message);
+      const taggedDesc = encodeCategoryFallbackDescription(description, safeCategoryId);
+      const fallbackCat = mapToDbCategoryId(safeCategoryId);
+      const retry = await supabase.from('issues').insert(buildPayload(fallbackCat, taggedDesc));
+      if (retry.error) {
+        if ((retry.error.message?.includes('issues_category_id_fkey') || retry.error.code === '23503') && fallbackCat !== 1) {
+          const rootRetry = await supabase.from('issues').insert(buildPayload(1, taggedDesc));
+          if (rootRetry.error) throw new Error(rootRetry.error.message);
+          return;
+        }
+        throw new Error(retry.error.message);
+      }
       return;
     }
     throw new Error(error.message);

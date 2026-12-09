@@ -26,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
@@ -66,9 +65,7 @@ import com.rev0nix.civictrack.model.formatIssueId
 import com.rev0nix.civictrack.model.getCategoryIllustrationUrl
 import com.rev0nix.civictrack.model.getCategoryName
 import com.rev0nix.civictrack.model.getRelativeTime
-import com.rev0nix.civictrack.services.NativeLocationService
 import com.rev0nix.civictrack.theme.LokifyTheme
-import com.rev0nix.civictrack.ui.components.PriorityBadge
 import com.rev0nix.civictrack.ui.components.StatusBadge
 
 @Composable
@@ -490,11 +487,6 @@ fun FeedScreen(
             ) {
                 items(filteredIssues, key = { it.id }) { issue ->
                     val isUpvoted = upvotedIds.contains(issue.id)
-                    val locality = NativeLocationService.extractLocality(
-                        addresses[issue.id],
-                        issue.latitude,
-                        issue.longitude
-                    )
                     val imageSrc = issue.photoUrl ?: getCategoryIllustrationUrl(issue.categoryId)
 
                     Surface(
@@ -542,31 +534,6 @@ fun FeedScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     StatusBadge(issue.status)
-                                    PriorityBadge(issue.priority)
-                                }
-
-                                Surface(
-                                    shape = CircleShape,
-                                    color = colors.cardBg.copy(alpha = 0.94f),
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(12.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(Icons.Default.LocationOn, contentDescription = null, tint = colors.primary, modifier = Modifier.size(12.dp))
-                                        Text(
-                                            text = locality,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = colors.primaryText,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
                                 }
 
                                 if (isAdmin) {

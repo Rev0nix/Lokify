@@ -9,6 +9,8 @@ import com.rev0nix.civictrack.BuildConfig
 import com.rev0nix.civictrack.model.CivicIssue
 import com.rev0nix.civictrack.model.CivicUser
 import com.rev0nix.civictrack.model.buildAvatarUrl
+import com.rev0nix.civictrack.model.encodeCategoryFallbackDescription
+import com.rev0nix.civictrack.model.extractCategoryAndCleanDescription
 import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.model.mapToDbCategoryId
 import kotlinx.coroutines.Dispatchers
@@ -118,12 +120,12 @@ class SupabaseRepository {
         }
 
         val pointLocation = "POINT($longitude $latitude)"
-        val dbCategoryId = mapToDbCategoryId(categoryId)
+        val safeCategoryId = if (categoryId in 1..8) categoryId else 1
 
-        fun buildPayload(catId: Int) = JSONObject().apply {
+        fun buildPayload(catId: Int, descText: String) = JSONObject().apply {
             put("title", title)
             put("user_email", userEmail)
-            put("description", description)
+            put("description", descText)
             if (photoUrl != null) put("photo_url", photoUrl) else put("photo_url", JSONObject.NULL)
             put("location", pointLocation)
             put("category_id", catId)
@@ -133,27 +135,32 @@ class SupabaseRepository {
             put("priority", priority)
         }.toString()
 
-        try {
-            val req = Request.Builder()
+        fun postIssue(catId: Int, descText: String) = client.newCall(
+            Request.Builder()
                 .url("$baseUrl/rest/v1/issues")
                 .addSupabaseHeaders()
                 .header("Prefer", "return=minimal")
-                .post(buildPayload(dbCategoryId).toRequestBody("application/json".toMediaType()))
+                .post(buildPayload(catId, descText).toRequestBody("application/json".toMediaType()))
                 .build()
+        ).execute()
 
-            client.newCall(req).execute().use { res ->
+        try {
+            postIssue(safeCategoryId, description).use { res ->
                 if (res.isSuccessful) return@withContext Result.success(Unit)
                 val errBody = res.body?.string().orEmpty()
                 if (errBody.contains("issues_category_id_fkey") || errBody.contains("23503")) {
-                    val retryReq = Request.Builder()
-                        .url("$baseUrl/rest/v1/issues")
-                        .addSupabaseHeaders()
-                        .header("Prefer", "return=minimal")
-                        .post(buildPayload(1).toRequestBody("application/json".toMediaType()))
-                        .build()
-                    client.newCall(retryReq).execute().use { retryRes ->
-                        if (retryRes.isSuccessful) return@withContext Result.success(Unit)
-                        return@withContext Result.failure(Exception("Insert failed: ${retryRes.body?.string()}"))
+                    val taggedDesc = encodeCategoryFallbackDescription(description, safeCategoryId)
+                    val fallbackCat = mapToDbCategoryId(safeCategoryId)
+                    postIssue(fallbackCat, taggedDesc).use { fbRes ->
+                        if (fbRes.isSuccessful) return@withContext Result.success(Unit)
+                        val fbErr = fbRes.body?.string().orEmpty()
+                        if ((fbErr.contains("issues_category_id_fkey") || fbErr.contains("23503")) && fallbackCat != 1) {
+                            postIssue(1, taggedDesc).use { rootRes ->
+                                if (rootRes.isSuccessful) return@withContext Result.success(Unit)
+                                return@withContext Result.failure(Exception("Insert failed: ${rootRes.body?.string()}"))
+                            }
+                        }
+                        return@withContext Result.failure(Exception("Insert failed: $fbErr"))
                     }
                 }
                 Result.failure(Exception("Insert failed (${res.code}): $errBody"))
@@ -437,11 +444,15 @@ class SupabaseRepository {
             }
         }
 
+        val rawDescription = obj.optString("description", "").takeIf { it != "null" }.orEmpty()
+        val dbCategoryId = obj.optInt("category_id", 1)
+        val (resolvedCategoryId, cleanDescription) = extractCategoryAndCleanDescription(rawDescription, dbCategoryId)
+
         return CivicIssue(
             id = id,
             title = obj.optString("title", "Civic Issue"),
-            description = obj.optString("description", "").takeIf { it != "null" }.orEmpty(),
-            categoryId = obj.optInt("category_id", 1),
+            description = cleanDescription,
+            categoryId = resolvedCategoryId,
             status = obj.optString("status", "Submitted").takeIf { it != "null" && it.isNotBlank() } ?: "Submitted",
             priority = obj.optString("priority", "Low").takeIf { it != "null" && it.isNotBlank() },
             photoUrl = obj.optString("photo_url", "").takeIf { it != "null" && it.isNotBlank() },

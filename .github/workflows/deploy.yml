@@ -71,8 +71,8 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Ocean Blue Welcome Splash:** Restored the `#031930` Ocean Blue Vidhana Soudha welcome screen.
-            * **Firebase Auth + Black Dark UI:** Preserves Credential Manager Google Sign-In, `#101010` dark mode, `com.rev0nix.Lokify` package ID, and `officer@lokify.in` admin restriction.
+            * **Cleaner Feed Report Cards:** Removed the priority badge and location pill from Feed report cards.
+            * **Category Preservation Fix:** Reports submitted under "Other" (and categories 5–8) now display their exact category rather than defaulting to "Garbage".
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

@@ -2,7 +2,10 @@ package com.rev0nix.civictrack
 
 import com.rev0nix.civictrack.model.CivicUser
 import com.rev0nix.civictrack.model.analyzePriority
+import com.rev0nix.civictrack.model.encodeCategoryFallbackDescription
+import com.rev0nix.civictrack.model.extractCategoryAndCleanDescription
 import com.rev0nix.civictrack.model.formatIssueId
+import com.rev0nix.civictrack.model.getCategoryName
 import com.rev0nix.civictrack.model.mapToDbCategoryId
 import com.rev0nix.civictrack.services.NativeUpdaterService
 import org.junit.Assert.assertEquals
@@ -64,5 +67,14 @@ class CivicLogicUnitTest {
         assertFalse(otherAdminEmail.isAdmin)
         assertFalse(randomOfficerName.isAdmin)
         assertFalse(govEmail.isAdmin)
+    }
+
+    @Test
+    fun otherCategoryIsPreservedAcrossFallbackEncoding() {
+        val tagged = encodeCategoryFallbackDescription("Broken bench near park", 8)
+        val (resolvedId, cleanDesc) = extractCategoryAndCleanDescription(tagged, 3)
+        assertEquals(8, resolvedId)
+        assertEquals("Other", getCategoryName(resolvedId))
+        assertEquals("Broken bench near park", cleanDesc)
     }
 }

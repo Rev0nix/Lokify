@@ -5,7 +5,6 @@ import {
   Map as MapIcon,
   ThumbsUp,
   Share2,
-  MapPin,
   Download,
   RotateCcw,
   ShieldCheck,
@@ -19,7 +18,7 @@ import {
   getRelativeTime,
   formatIssueId,
 } from '../lib/civic';
-import { StatusBadge, PriorityBadge } from './CommonUI';
+import { StatusBadge } from './CommonUI';
 import CivicMap from './CivicMap';
 
 /**
@@ -296,9 +295,6 @@ export default function FeedScreen({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filteredIssues.map((issue) => {
-            const addr =
-              addresses[issue.id] ||
-              `${issue.latitude?.toFixed(4)}, ${issue.longitude?.toFixed(4)}`;
             const upvoted = upvotedIds.has(issue.id);
             const isMine =
               user?.email &&
@@ -324,9 +320,6 @@ export default function FeedScreen({
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <StatusBadge status={issue.status} />
                   </div>
-                  <div className="absolute top-3 right-3">
-                    <PriorityBadge priority={issue.priority} />
-                  </div>
                   <div className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-sm text-white text-[10px] font-bold">
                     {formatIssueId(issue.id)} • {getCategoryName(issue.categoryId)}
                   </div>
@@ -346,12 +339,8 @@ export default function FeedScreen({
                     {issue.description || 'Civic hazard reported via Lokify.'}
                   </p>
 
-                  {/* Location & Relative time */}
-                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                    <span className="inline-flex items-center gap-1 min-w-0 truncate">
-                      <MapPin className="w-3.5 h-3.5 text-[#0077B6] shrink-0" />
-                      <span className="truncate">{addr}</span>
-                    </span>
+                  {/* Relative time */}
+                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 text-[11px] text-slate-500 dark:text-slate-400">
                     <span className="inline-flex items-center gap-1 shrink-0">
                       <Clock className="w-3 h-3" />
                       <span>{getRelativeTime(issue.createdAt)}</span>

@@ -198,6 +198,26 @@ fun mapToDbCategoryId(catId: Int): Int = when (catId) {
     else -> if (catId in 1..4) catId else 1
 }
 
+private val CATEGORY_TAG_REGEX = Regex("""\s*\[cat:(\d+)]\s*$""")
+
+fun encodeCategoryFallbackDescription(description: String, categoryId: Int): String {
+    val clean = CATEGORY_TAG_REGEX.replace(description.trim(), "").trim()
+    if (categoryId !in 5..8) return clean
+    return if (clean.isEmpty()) "[cat:$categoryId]" else "$clean\n[cat:$categoryId]"
+}
+
+fun extractCategoryAndCleanDescription(rawDescription: String, dbCategoryId: Int): Pair<Int, String> {
+    val match = CATEGORY_TAG_REGEX.find(rawDescription)
+    if (match != null) {
+        val parsedCat = match.groupValues[1].toIntOrNull()
+        val cleaned = CATEGORY_TAG_REGEX.replace(rawDescription, "").trim()
+        if (parsedCat != null && parsedCat in 1..8) {
+            return parsedCat to cleaned
+        }
+    }
+    return dbCategoryId to rawDescription
+}
+
 fun getCategoryIllustrationUrl(categoryId: Int): String = when (categoryId) {
     1 -> "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=800&q=80"
     2 -> "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=80"
