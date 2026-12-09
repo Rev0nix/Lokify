@@ -21,8 +21,15 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+local.properties
 *.apk
 *.aab
+
+# Android signing files & local secrets
+*.keystore
+*.jks
+android/keystore.properties
+keystore.properties
 
 # Editor & OS files
 .vscode/*

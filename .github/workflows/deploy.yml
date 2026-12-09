@@ -40,18 +40,46 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Validate & Decode Release Keystore
+        env:
+          LOKIFY_KEYSTORE_BASE64: ${{ secrets.LOKIFY_KEYSTORE_BASE64 }}
+          LOKIFY_KEYSTORE_PASSWORD: ${{ secrets.LOKIFY_KEYSTORE_PASSWORD }}
+          LOKIFY_KEY_ALIAS: ${{ secrets.LOKIFY_KEY_ALIAS }}
+          LOKIFY_KEY_PASSWORD: ${{ secrets.LOKIFY_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LOKIFY_KEYSTORE_BASE64:-}" ] || \
+             [ -z "${LOKIFY_KEYSTORE_PASSWORD:-}" ] || \
+             [ -z "${LOKIFY_KEY_ALIAS:-}" ] || \
+             [ -z "${LOKIFY_KEY_PASSWORD:-}" ]; then
+            echo "::error::Missing required release signing GitHub Secrets (LOKIFY_KEYSTORE_BASE64, LOKIFY_KEYSTORE_PASSWORD, LOKIFY_KEY_ALIAS, LOKIFY_KEY_PASSWORD)."
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/lokify-release.keystore"
+          printf '%s' "$LOKIFY_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "LOKIFY_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
       - name: Run Unit Tests & Build Release APK
         env:
           SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.VITE_GOOGLE_WEB_CLIENT_ID }}
+          LOKIFY_KEYSTORE_PASSWORD: ${{ secrets.LOKIFY_KEYSTORE_PASSWORD }}
+          LOKIFY_KEY_ALIAS: ${{ secrets.LOKIFY_KEY_ALIAS }}
+          LOKIFY_KEY_PASSWORD: ${{ secrets.LOKIFY_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
           ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
           cd ..
           mv -f android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/Lokify.apk
+
+      - name: Clean Up Temporary Release Keystore
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/lokify-release.keystore"
 
       - name: Verify Single Release APK Generated
         run: |

@@ -30,16 +30,45 @@ def quoteStr = { String s ->
     "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }
 
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { stream -> keystoreProps.load(stream) }
+}
+
+def resolveSigningConfig = { String envKey, String propKey ->
+    def v = System.getenv(envKey)
+    if (v != null && !v.trim().isEmpty()) return v.trim()
+    v = project.findProperty(envKey)
+    if (v != null && !v.toString().trim().isEmpty()) return v.toString().trim()
+    v = keystoreProps.getProperty(propKey)
+    if (v != null && !v.trim().isEmpty()) return v.trim()
+    return ""
+}
+
+def releaseStorePath = resolveSigningConfig("LOKIFY_KEYSTORE_PATH", "storeFile")
+def releaseStorePass = resolveSigningConfig("LOKIFY_KEYSTORE_PASSWORD", "storePassword")
+def releaseKeyAlias = resolveSigningConfig("LOKIFY_KEY_ALIAS", "keyAlias")
+def releaseKeyPass = resolveSigningConfig("LOKIFY_KEY_PASSWORD", "keyPassword")
+def releaseStoreFile = releaseStorePath ? file(releaseStorePath) : null
+def hasReleaseSigning = releaseStoreFile != null &&
+    releaseStoreFile.exists() &&
+    !releaseStorePass.isEmpty() &&
+    !releaseKeyAlias.isEmpty() &&
+    !releaseKeyPass.isEmpty()
+
 android {
     namespace = "com.rev0nix.civictrack"
     compileSdk = rootProject.ext.compileSdkVersion
 
     signingConfigs {
         release {
-            storeFile file('lokify.keystore')
-            storePassword 'lokify2026'
-            keyAlias 'lokify'
-            keyPassword 'lokify2026'
+            if (hasReleaseSigning) {
+                storeFile releaseStoreFile
+                storePassword releaseStorePass
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPass
+            }
             enableV1Signing true
             enableV2Signing true
             enableV3Signing true
@@ -89,13 +118,33 @@ android {
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.release
+            // Debug builds intentionally use the standard Android debug keystore
+            // so local builds and unit tests do not require release credentials.
         }
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+gradle.taskGraph.whenReady { taskGraph ->
+    def isReleaseTaskRequested = taskGraph.allTasks.any { task ->
+        task.project == project && (
+            task.name.contains("Release") ||
+            task.name == "bundleRelease" ||
+            task.name == "assembleRelease"
+        )
+    }
+    if (isReleaseTaskRequested && !hasReleaseSigning) {
+        throw new GradleException(
+            "Missing release signing configuration. Set LOKIFY_KEYSTORE_PATH, " +
+            "LOKIFY_KEYSTORE_PASSWORD, LOKIFY_KEY_ALIAS, and LOKIFY_KEY_PASSWORD " +
+            "or create android/keystore.properties (see android/keystore.properties.example)."
+        )
     }
 }
 
