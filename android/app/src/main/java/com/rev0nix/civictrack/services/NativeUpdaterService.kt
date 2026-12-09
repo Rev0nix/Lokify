@@ -35,6 +35,12 @@ object NativeUpdaterService {
         .followRedirects(true)
         .build()
 
+    private val probeClient = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .build()
+
     fun getInstalledVersion(context: Context): String {
         return try {
             val pInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -53,13 +59,14 @@ object NativeUpdaterService {
         val current = getInstalledVersion(context).removePrefix("v")
         val ts = System.currentTimeMillis()
         val sources = listOf(
-            "https://raw.githubusercontent.com/$GITHUB_REPO/main/version.json?_t=$ts" to "json",
-            "https://cdn.jsdelivr.net/gh/$GITHUB_REPO@main/version.json?_t=$ts" to "json",
             "https://api.github.com/repos/$GITHUB_REPO/releases/latest?_t=$ts" to "release",
-            "https://api.github.com/repos/$GITHUB_REPO/releases?per_page=3&_t=$ts" to "releases_list"
+            "https://api.github.com/repos/$GITHUB_REPO/releases?per_page=5&_t=$ts" to "releases_list",
+            "https://raw.githubusercontent.com/$GITHUB_REPO/main/version.json?_t=$ts" to "json",
+            "https://cdn.jsdelivr.net/gh/$GITHUB_REPO@main/version.json?_t=$ts" to "json"
         )
 
         var lastError: String? = null
+        var fallbackInfo: AppUpdateInfo? = null
         for ((url, kind) in sources) {
             try {
                 val req = Request.Builder()
@@ -73,22 +80,57 @@ object NativeUpdaterService {
                         return@use
                     }
                     val body = res.body?.string().orEmpty()
-                    val parsed = parseUpdateResponse(kind, body, current)
-                    if (parsed != null) return@withContext parsed
+                    val parsed = parseUpdateResponse(kind, body, current) ?: return@use
+                    if (kind == "json" && parsed.hasUpdate && !isDownloadUrlReachable(parsed.downloadUrl)) {
+                        Log.w(TAG, "Skipping unreachable update URL from version.json: ${parsed.downloadUrl}")
+                        fallbackInfo = parsed.copy(
+                            hasUpdate = false,
+                            error = "Latest release APK (${parsed.latestVersion}) is still being published."
+                        )
+                        return@use
+                    }
+                    return@withContext parsed
                 }
             } catch (e: Exception) {
                 lastError = e.message
             }
         }
 
-        AppUpdateInfo(
+        fallbackInfo ?: AppUpdateInfo(
             hasUpdate = false,
             currentVersion = "v$current",
             error = lastError ?: "Unable to reach update servers"
         )
     }
 
-    private fun parseUpdateResponse(kind: String, body: String, current: String): AppUpdateInfo? {
+    internal fun isDownloadUrlReachable(downloadUrl: String): Boolean {
+        if (downloadUrl.isBlank()) return false
+        return try {
+            val headReq = Request.Builder()
+                .url(downloadUrl)
+                .head()
+                .header("User-Agent", "Lokify-App-Updater")
+                .build()
+            probeClient.newCall(headReq).execute().use { res ->
+                if (res.code in 200..399) return true
+                if (res.code != 405) return false
+            }
+
+            val rangeReq = Request.Builder()
+                .url(downloadUrl)
+                .header("Range", "bytes=0-0")
+                .header("User-Agent", "Lokify-App-Updater")
+                .build()
+            probeClient.newCall(rangeReq).execute().use { res ->
+                res.code in 200..399
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Update APK reachability check failed", e)
+            false
+        }
+    }
+
+    internal fun parseUpdateResponse(kind: String, body: String, current: String): AppUpdateInfo? {
         return try {
             when (kind) {
                 "json" -> {
@@ -119,7 +161,8 @@ object NativeUpdaterService {
                     for (i in 0 until arr.length()) {
                         val rel = arr.optJSONObject(i) ?: continue
                         if (!rel.optBoolean("draft", false)) {
-                            return parseGithubReleaseObject(rel, current)
+                            val parsed = parseGithubReleaseObject(rel, current)
+                            if (parsed != null) return parsed
                         }
                     }
                     null
@@ -152,7 +195,7 @@ object NativeUpdaterService {
             }
         }
         if (dlUrl.isBlank()) {
-            dlUrl = "https://github.com/$GITHUB_REPO/releases/download/v$latest/Lokify.apk"
+            return null
         }
         return AppUpdateInfo(
             hasUpdate = isNewerVersion(latest, current),
@@ -199,7 +242,12 @@ object NativeUpdaterService {
 
             client.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) {
-                    return@withContext Result.failure(Exception("Server returned HTTP ${res.code}"))
+                    val msg = if (res.code == 404) {
+                        "Release APK not published yet (HTTP 404). Wait for the GitHub Release build to finish and try again."
+                    } else {
+                        "Server returned HTTP ${res.code}"
+                    }
+                    return@withContext Result.failure(Exception(msg))
                 }
                 val body = res.body ?: return@withContext Result.failure(Exception("Empty download body"))
                 val totalBytes = body.contentLength()

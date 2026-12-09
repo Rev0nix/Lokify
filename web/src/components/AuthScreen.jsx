@@ -317,18 +317,6 @@ export default function AuthScreen({ onSuccess, onNotify }) {
     }
   };
 
-  const enterGuestCitizenMode = () => {
-    onSuccess({
-      id: stableAccountHashId('citizen@bengaluru.in'),
-      name: 'Bengaluru Citizen',
-      email: 'citizen@bengaluru.in',
-      username: 'citizen',
-      role: 'citizen',
-      provider: 'guest',
-      avatar: buildAvatarUrl('Bengaluru Citizen'),
-    });
-  };
-
   return (
     <div className="min-h-screen w-full bg-[#F0F1F4] dark:bg-[#0B1324] flex flex-col items-center justify-center px-4 py-8 transition-colors">
       <div className="w-full max-w-[430px] bg-white dark:bg-[#152038] rounded-[28px] shadow-xl shadow-slate-900/5 border border-slate-200/80 dark:border-slate-800 px-6 sm:px-8 py-8 sm:py-10">
@@ -465,15 +453,8 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               <span>{isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
             </button>
 
-            {/* Quick Citizen Browser Entry + Officer hint */}
-            <div className="pt-2 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={enterGuestCitizenMode}
-                className="w-full py-2.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1C2A48] text-xs font-semibold transition-colors"
-              >
-                Explore Public Civic Feed as Citizen
-              </button>
+            {/* Officer hint */}
+            <div className="pt-2">
               <p className="text-[11px] text-center text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1 pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0077B6]" />
                 <span>BBMP Officers can sign in with officer@lokify.in</span>
