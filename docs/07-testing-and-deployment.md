@@ -47,10 +47,13 @@ Triggered on pushes to `main` (or manual `workflow_dispatch`):
 
 1. **`build-and-release-apk`:**
    - Reads `version` from `version.json`.
-   - Validates `LOKIFY_KEYSTORE_BASE64`, `LOKIFY_KEYSTORE_PASSWORD`, `LOKIFY_KEYSTORE_ALIAS`, and `LOKIFY_KEY_PASSWORD` secrets, failing fast if any is missing.
-   - Decodes the keystore to `$RUNNER_TEMP/lokify-release.keystore` (`chmod 600`), runs `./gradlew testDebugUnitTest assembleRelease`, renames `app-release.apk` to `Lokify.apk`, deletes the temporary keystore (`if: always()`), and publishes the GitHub Release tagged `v<version>`.
+   - **Release Guard (`Check Existing Release & Tag`):** Checks whether the target Git tag (`v<version>`) and GitHub Release already exist (aborting safely on unexpected API errors).
+     - If either already exists (such as `v2.1.8`), GitHub Release publication is skipped so published releases and tags are never overwritten or moved.
+     - If neither exists, GitHub Release publication proceeds normally after an intentional version bump.
+   - Validates `LOKIFY_KEYSTORE_BASE64`, `LOKIFY_KEYSTORE_PASSWORD`, `LOKIFY_KEY_ALIAS`, and `LOKIFY_KEY_PASSWORD` secrets, failing fast if any is missing.
+   - Decodes the keystore to `$RUNNER_TEMP/lokify-release.keystore` (`chmod 600`), runs `./gradlew testDebugUnitTest assembleRelease`, renames `app-release.apk` to `Lokify.apk`, deletes the temporary keystore (`if: always()`), and (when enabled by the release guard) publishes the GitHub Release tagged `v<version>`. Android unit tests and signed release APK build verification still run even when release publication is skipped.
 2. **`build-and-deploy-web`:**
-   - Installs dependencies (`npm ci`), builds `web/dist/` using `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GOOGLE_MAPS_API_KEY` secrets, and publishes `web/dist/` to the `gh-pages` branch.
+   - Runs independently on pushes to `main` (or `workflow_dispatch`): installs dependencies (`npm ci`), builds `web/dist/` using `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_GOOGLE_MAPS_API_KEY` secrets, and publishes `web/dist/` to the `gh-pages` branch.
 
 ### Required GitHub Actions Secrets
 
