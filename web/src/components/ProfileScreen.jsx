@@ -224,7 +224,7 @@ export default function ProfileScreen({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-100">
             <Globe className="w-3.5 h-3.5" />
-            <span>Lokify Web v2.1.10</span>
+            <span>Lokify Web v2.1.11</span>
             <span>•</span>
             <Smartphone className="w-3.5 h-3.5" />
             <span>Android APK Ready</span>

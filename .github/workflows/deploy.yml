@@ -229,9 +229,9 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Black Dark Theme on Web:** Updated the React web app's dark mode across all views, modals, and navigation bars from deep navy/slate to pure black (`#000000`) and neutral charcoal surfaces, matching the Android app.
-            * **Web Theme Metadata:** Dynamically syncs browser `theme-color` to `#000000` in dark mode.
-            * **Consistent Cross-Platform Experience:** Preserves Firebase Auth (Google Sign-In & Email/Password), live Supabase civic issue sync, Ocean Blue accents, and hardened Android release signing.
+            * **Ocean Blue App Theme:** Restored Sea/Ocean Blue (`#0077B6` / `#0EA5E9` / `#38BDF8`) primary, accent, map pin, and avatar colors in the Android app while keeping the pure black dark theme.
+            * **Black Dark Theme on Web:** Pure black (`#000000`) and neutral charcoal surfaces across all web screens, modals, and navigation bars.
+            * **Consistent Cross-Platform Experience:** Firebase Auth (Google Sign-In & Email/Password), live Supabase civic issue sync, and hardened Android release signing.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

@@ -135,7 +135,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.successSoft,
         palette.successBorder,
         palette.success,
-        0xFF16A765.toInt()
+        0xFF20B486.toInt()
     )
     "In Progress" -> StatusStyle(
         "In Progress",
@@ -151,7 +151,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.skySoft,
         palette.skyBorder,
         palette.sky,
-        0xFF00A878.toInt()
+        0xFF0284C7.toInt()
     )
     "Acknowledged" -> StatusStyle(
         "Acknowledged",
@@ -159,7 +159,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.lightLavender,
         palette.lavenderBorder,
         palette.primary,
-        0xFF00A878.toInt()
+        0xFF0077B6.toInt()
     )
     "Reopened" -> StatusStyle(
         "Reopened",
@@ -247,7 +247,7 @@ fun formatDisplayNameFromEmail(email: String): String {
 }
 
 fun buildAvatarUrl(name: String): String =
-    "https://ui-avatars.com/api/?name=${name.trim().replace(" ", "+")}&background=00A878&color=fff&bold=true"
+    "https://ui-avatars.com/api/?name=${name.trim().replace(" ", "+")}&background=0077B6&color=fff&bold=true"
 
 fun parseIsoTimestampMillis(dateInput: String?): Long {
     if (dateInput.isNullOrBlank()) return 0L
