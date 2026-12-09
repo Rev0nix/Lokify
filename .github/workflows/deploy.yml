@@ -72,9 +72,6 @@ jobs:
           distribution: 'zulu'
           java-version: '21'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Validate & Decode Release Keystore
         env:
           LOKIFY_KEYSTORE_BASE64: ${{ secrets.LOKIFY_KEYSTORE_BASE64 }}
@@ -83,17 +80,27 @@ jobs:
           LOKIFY_KEY_PASSWORD: ${{ secrets.LOKIFY_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          if [ -z "${LOKIFY_KEYSTORE_BASE64:-}" ] || \
-             [ -z "${LOKIFY_KEYSTORE_PASSWORD:-}" ] || \
-             [ -z "${LOKIFY_KEY_ALIAS:-}" ] || \
-             [ -z "${LOKIFY_KEY_PASSWORD:-}" ]; then
-            echo "::error::Missing required release signing GitHub Secrets (LOKIFY_KEYSTORE_BASE64, LOKIFY_KEYSTORE_PASSWORD, LOKIFY_KEY_ALIAS, LOKIFY_KEY_PASSWORD)."
+          MISSING=()
+          [ -z "${LOKIFY_KEYSTORE_BASE64:-}" ] && MISSING+=("LOKIFY_KEYSTORE_BASE64")
+          [ -z "${LOKIFY_KEYSTORE_PASSWORD:-}" ] && MISSING+=("LOKIFY_KEYSTORE_PASSWORD")
+          [ -z "${LOKIFY_KEY_ALIAS:-}" ] && MISSING+=("LOKIFY_KEY_ALIAS")
+          [ -z "${LOKIFY_KEY_PASSWORD:-}" ] && MISSING+=("LOKIFY_KEY_PASSWORD")
+          if [ ${#MISSING[@]} -gt 0 ]; then
+            echo "::error::Missing required GitHub Repository Secrets: ${MISSING[*]}. Add them under Settings -> Secrets and variables -> Actions -> Repository secrets."
             exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/lokify-release.keystore"
-          printf '%s' "$LOKIFY_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          printf '%s' "$LOKIFY_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$LOKIFY_KEYSTORE_PASSWORD" -alias "$LOKIFY_KEY_ALIAS" >/dev/null 2>&1; then
+            rm -f "$KEYSTORE_PATH"
+            echo "::error::Decoded keystore failed verification. Check LOKIFY_KEYSTORE_BASE64, LOKIFY_KEYSTORE_PASSWORD, and LOKIFY_KEY_ALIAS."
+            exit 1
+          fi
           echo "LOKIFY_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Run Unit Tests & Build Release APK
         env:
