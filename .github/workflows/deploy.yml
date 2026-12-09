@@ -136,8 +136,8 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Cleaner Feed Report Cards:** Removed the priority badge and location pill from Feed report cards.
-            * **Category Preservation Fix:** Reports submitted under "Other" (and categories 5–8) now display their exact category rather than defaulting to "Garbage".
+            * **Hardened Release Signing & CI Guard:** Externalized release signing via protected secrets and added tag/release protection against accidental overwrites.
+            * **Updated Architecture Docs:** Added comprehensive engineering and security documentation under `docs/`, preserving Firebase Auth + Credential Manager, Supabase civic issues/storage, and the black dark UI.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

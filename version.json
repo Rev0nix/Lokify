@@ -1,13 +1,14 @@
 {
-  "version": "2.1.8",
-  "versionCode": 20108,
-  "releaseName": "Lokify v2.1.8 – Clean Feed Cards & Category Fix",
+  "version": "2.1.9",
+  "versionCode": 20109,
+  "releaseName": "Lokify v2.1.9 – Hardened Release Signing & CI Guard",
   "releaseDate": "2026-12-10",
-  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.8/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.9/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Removed priority badges and location overlay from Feed report cards.",
-    "Fixed Other (and categories 5-8) preserving their true category instead of mapping to Garbage."
+    "Externalized Android release signing credentials via GitHub Actions secrets and untracked local properties.",
+    "Added CI release guard to prevent overwriting existing GitHub Releases or moving existing tags.",
+    "Updated project documentation and preserved all v2.1.8 civic reporting, Firebase Google Sign-In, and dark UI features."
   ],
   "forceUpdate": false
 }

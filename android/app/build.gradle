@@ -80,8 +80,8 @@ android {
         applicationId "com.rev0nix.Lokify"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20108
-        versionName "2.1.8"
+        versionCode 20109
+        versionName "2.1.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         def supabaseUrl = resolveConfig("SUPABASE_URL", "VITE_SUPABASE_URL")
