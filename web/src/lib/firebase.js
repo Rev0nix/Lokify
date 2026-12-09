@@ -14,19 +14,41 @@ import {
 } from 'firebase/auth';
 import { buildAvatarUrl, formatDisplayNameFromEmail } from './civic';
 
-const firebaseConfig = {
-  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || '').trim(),
+const injectedConfig =
+  typeof __LOKIFY_FIREBASE_CONFIG__ !== 'undefined' ? __LOKIFY_FIREBASE_CONFIG__ : {};
+
+const rawConfig = {
+  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || injectedConfig.apiKey || '').trim(),
   authDomain: (
-    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'lokify-af716.firebaseapp.com'
+    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
+    injectedConfig.authDomain ||
+    'lokify-af716.firebaseapp.com'
   ).trim(),
-  projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID || 'lokify-af716').trim(),
+  projectId: (
+    import.meta.env.VITE_FIREBASE_PROJECT_ID ||
+    injectedConfig.projectId ||
+    'lokify-af716'
+  ).trim(),
   storageBucket: (
-    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'lokify-af716.firebasestorage.app'
+    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
+    injectedConfig.storageBucket ||
+    'lokify-af716.firebasestorage.app'
   ).trim(),
   messagingSenderId: (
-    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '227077048446'
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ||
+    injectedConfig.messagingSenderId ||
+    '227077048446'
   ).trim(),
-  appId: (import.meta.env.VITE_FIREBASE_APP_ID || '').trim(),
+  appId: (import.meta.env.VITE_FIREBASE_APP_ID || injectedConfig.appId || '').trim(),
+};
+
+const firebaseConfig = {
+  apiKey: rawConfig.apiKey,
+  authDomain: rawConfig.authDomain,
+  projectId: rawConfig.projectId,
+  ...(rawConfig.storageBucket ? { storageBucket: rawConfig.storageBucket } : {}),
+  ...(rawConfig.messagingSenderId ? { messagingSenderId: rawConfig.messagingSenderId } : {}),
+  ...(rawConfig.appId ? { appId: rawConfig.appId } : {}),
 };
 
 export const isFirebaseConfigured = Boolean(
@@ -134,7 +156,7 @@ function createGoogleProvider() {
 export async function signInWithFirebaseGoogle() {
   if (!firebaseAuth) {
     throw new Error(
-      'Firebase Web Auth is not configured. Set VITE_FIREBASE_API_KEY and VITE_FIREBASE_APP_ID in environment config.',
+      'Firebase Web Auth is not configured. Set VITE_FIREBASE_API_KEY in your environment.',
     );
   }
   const provider = createGoogleProvider();

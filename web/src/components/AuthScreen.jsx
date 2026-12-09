@@ -286,7 +286,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
 
     if (!isFirebaseConfigured) {
       setErrorMsg(
-        'Firebase Web Auth is not configured yet. Add VITE_FIREBASE_API_KEY and VITE_FIREBASE_APP_ID to your environment.',
+        'Firebase Web Auth is not configured yet. Add VITE_FIREBASE_API_KEY to your environment.',
       );
       return;
     }
