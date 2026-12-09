@@ -31,6 +31,41 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Check Existing Release & Tag
+        id: release_guard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG_EXISTS=false
+          RELEASE_EXISTS=false
+
+          if git rev-parse -q --verify "refs/tags/$TARGET_TAG" >/dev/null 2>&1 || \
+             git ls-remote --exit-code --tags origin "refs/tags/$TARGET_TAG" >/dev/null 2>&1; then
+            TAG_EXISTS=true
+          fi
+
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${TARGET_TAG}")
+
+          if [ "$HTTP_CODE" = "200" ]; then
+            RELEASE_EXISTS=true
+          elif [ "$HTTP_CODE" != "404" ]; then
+            echo "::error::Unable to verify release status for $TARGET_TAG (GitHub API HTTP $HTTP_CODE). Aborting safely."
+            exit 1
+          fi
+
+          if [ "$TAG_EXISTS" = "true" ] || [ "$RELEASE_EXISTS" = "true" ]; then
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Tag or release $TARGET_TAG already exists (tag_exists=$TAG_EXISTS, release_exists=$RELEASE_EXISTS). Skipping GitHub Release publish to protect existing release."
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Tag and release $TARGET_TAG do not exist yet. Release publishing enabled."
+          fi
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -88,11 +123,13 @@ jobs:
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+        if: (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main') && steps.release_guard.outputs.should_publish == 'true'
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }}
           name: "Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }} – Native Android Edition"
           make_latest: true
+          fail_on_unmatched_files: true
+          overwrite_files: false
           body: |
             ## Lokify ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.meta.outputs.tag }} – Pure Native Android
 
