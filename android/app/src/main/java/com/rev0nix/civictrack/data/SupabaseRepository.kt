@@ -271,11 +271,7 @@ class SupabaseRepository {
                 val displayName = meta?.optString("full_name")?.takeIf { it.isNotBlank() }
                     ?: meta?.optString("username")?.takeIf { it.isNotBlank() }
                     ?: formatDisplayNameFromEmail(userEmail)
-                val role = if (
-                    userEmail.contains("officer", ignoreCase = true) ||
-                    userEmail.contains("admin", ignoreCase = true) ||
-                    userEmail.endsWith(".gov", ignoreCase = true)
-                ) "admin" else "citizen"
+                val role = "citizen"
                 val ts = System.currentTimeMillis()
                 Result.success(
                     CivicUser(
@@ -283,7 +279,7 @@ class SupabaseRepository {
                         name = displayName,
                         email = userEmail,
                         role = role,
-                        authProvider = if (role == "admin") "officer" else "email",
+                        authProvider = "email",
                         avatarUrl = buildAvatarUrl(displayName),
                         token = json.optString("access_token").ifBlank { "session_$ts" },
                         loginTime = ts.toString()

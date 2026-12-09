@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "227077048446",
+    "project_id": "lokify-af716",
+    "storage_bucket": "lokify-af716.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:227077048446:android:2d7b60a30adc11e712b02f",
+        "android_client_info": {
+          "package_name": "com.rev0nix.Lokify"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "227077048446-ahvt03ebbet7hgh07ru01iktbem6b1cs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.rev0nix.Lokify",
+            "certificate_hash": "b66572d904716bc17e8b7a057eb8696695a0c3a7"
+          }
+        },
+        {
+          "client_id": "227077048446-u3ecvvrc3al1v22s10n2lctf8lftppaa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwV-8wn2azB78Ot1reLRj4_8hcJ-lO2Zc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "227077048446-u3ecvvrc3al1v22s10n2lctf8lftppaa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

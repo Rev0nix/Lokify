@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -75,11 +76,9 @@ import androidx.compose.ui.unit.sp
 import com.rev0nix.civictrack.data.SessionPrefs
 import com.rev0nix.civictrack.data.SupabaseRepository
 import com.rev0nix.civictrack.model.CivicUser
-import com.rev0nix.civictrack.model.GoogleAccountItem
 import com.rev0nix.civictrack.model.buildAvatarUrl
-import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
+import com.rev0nix.civictrack.theme.LokifyPalette
 import com.rev0nix.civictrack.theme.LokifyTheme
-import com.rev0nix.civictrack.ui.components.GoogleAccountChooserBottomSheet
 import com.rev0nix.civictrack.ui.components.GoogleGLogo
 import com.rev0nix.civictrack.ui.components.LokifyLogo
 import kotlinx.coroutines.launch
@@ -90,87 +89,15 @@ private enum class AuthScreenMode {
     FORGOT_PASSWORD
 }
 
-private data class SignInPalette(
-    val pageBg: Color,
-    val cardBg: Color,
-    val cardBorder: Color,
-    val titleText: Color,
-    val labelText: Color,
-    val secondaryText: Color,
-    val inputBg: Color,
-    val inputBorder: Color,
-    val oceanBlue: Color,
-    val oceanBluePressed: Color,
-    val oceanBlueLink: Color,
-    val dividerColor: Color,
-    val googleBtnBg: Color,
-    val googleBtnPressed: Color,
-    val googleBtnBorder: Color,
-    val errorBg: Color,
-    val errorBorder: Color,
-    val errorText: Color,
-    val successBg: Color,
-    val successBorder: Color,
-    val successText: Color
-)
-
-private val LightSignInPalette = SignInPalette(
-    pageBg = Color(0xFFFFFFFF),
-    cardBg = Color(0xFFF0F1F4),
-    cardBorder = Color(0xFFE4E6EB),
-    titleText = Color(0xFF111827),
-    labelText = Color(0xFF111827),
-    secondaryText = Color(0xFF6B7280),
-    inputBg = Color(0xFFFFFFFF),
-    inputBorder = Color(0xFFD5D9E0),
-    oceanBlue = Color(0xFF0077B6),
-    oceanBluePressed = Color(0xFF025E91),
-    oceanBlueLink = Color(0xFF0077B6),
-    dividerColor = Color(0xFFD6DAE1),
-    googleBtnBg = Color(0xFF0D0D0F),
-    googleBtnPressed = Color(0xFF222226),
-    googleBtnBorder = Color(0xFF0D0D0F),
-    errorBg = Color(0xFFFEF2F2),
-    errorBorder = Color(0xFFFECACA),
-    errorText = Color(0xFFB91C1C),
-    successBg = Color(0xFFECFDF5),
-    successBorder = Color(0xFFA7F3D0),
-    successText = Color(0xFF047857)
-)
-
-private val DarkSignInPalette = SignInPalette(
-    pageBg = Color(0xFF0B1324),
-    cardBg = Color(0xFF152038),
-    cardBorder = Color(0xFF233354),
-    titleText = Color(0xFFFFFFFF),
-    labelText = Color(0xFFF8FAFC),
-    secondaryText = Color(0xFF94A3B8),
-    inputBg = Color(0xFF0E172B),
-    inputBorder = Color(0xFF2B3D63),
-    oceanBlue = Color(0xFF0284C7),
-    oceanBluePressed = Color(0xFF0369A1),
-    oceanBlueLink = Color(0xFF38BDF8),
-    dividerColor = Color(0xFF283859),
-    googleBtnBg = Color(0xFF05070B),
-    googleBtnPressed = Color(0xFF111622),
-    googleBtnBorder = Color(0xFF2A3B5E),
-    errorBg = Color(0xFF2B1419),
-    errorBorder = Color(0xFF5C2630),
-    errorText = Color(0xFFFCA5A5),
-    successBg = Color(0xFF0F2922),
-    successBorder = Color(0xFF1E5445),
-    successText = Color(0xFF6EE7B7)
-)
-
 @Composable
 fun AuthScreen(
-    discoveredGoogleAccounts: List<GoogleAccountItem>,
-    onLaunchSystemGooglePicker: () -> Unit,
+    isGoogleLoading: Boolean,
+    externalError: String = "",
+    onClearExternalError: () -> Unit = {},
+    onContinueWithGoogle: () -> Unit,
     onLogin: (CivicUser) -> Unit
 ) {
-    val isDark = LokifyTheme.colors.isDark
-    val palette = if (isDark) DarkSignInPalette else LightSignInPalette
-
+    val palette = LokifyTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { SessionPrefs(context) }
@@ -202,22 +129,14 @@ fun AuthScreen(
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf("") }
     var successMessage by remember { mutableStateOf("") }
-    var showGoogleChooser by remember { mutableStateOf(false) }
 
-    fun finishGoogleLogin(acc: GoogleAccountItem) {
-        showGoogleChooser = false
-        val ts = System.currentTimeMillis()
-        val user = CivicUser(
-            id = acc.id,
-            name = acc.displayName.ifBlank { formatDisplayNameFromEmail(acc.email) },
-            email = acc.email.trim().lowercase(),
-            role = "citizen",
-            authProvider = acc.authProvider.ifBlank { "google-native" },
-            avatarUrl = acc.photoUrl.ifBlank { buildAvatarUrl(acc.displayName) },
-            token = acc.idToken.ifBlank { "google_session_$ts" },
-            loginTime = ts.toString()
-        )
-        onLogin(user)
+    val activeError = errorMessage.ifBlank { externalError }
+    val anyLoading = isLoading || isGoogleLoading
+
+    fun clearBanners() {
+        errorMessage = ""
+        successMessage = ""
+        onClearExternalError()
     }
 
     fun isValidEmail(text: String): Boolean {
@@ -228,8 +147,7 @@ fun AuthScreen(
     fun submitSignIn() {
         val cleanId = username.trim()
         val cleanPass = password
-        errorMessage = ""
-        successMessage = ""
+        clearBanners()
 
         if (cleanId.isBlank()) {
             errorMessage = "Please enter your username or email."
@@ -255,6 +173,27 @@ fun AuthScreen(
         scope.launch {
             isLoading = true
             try {
+                if (cleanId.equals("officer@lokify.in", ignoreCase = true)) {
+                    if (cleanPass == "lokify1623") {
+                        val ts = System.currentTimeMillis()
+                        onLogin(
+                            CivicUser(
+                                id = "adm_officer_lokify",
+                                name = "Ward Inspection Officer",
+                                email = "officer@lokify.in",
+                                role = "admin",
+                                authProvider = "officer",
+                                avatarUrl = buildAvatarUrl("Ward Inspection Officer"),
+                                token = "admin_session_$ts",
+                                loginTime = ts.toString()
+                            )
+                        )
+                    } else {
+                        errorMessage = "Incorrect password for officer@lokify.in."
+                    }
+                    return@launch
+                }
+
                 val localAcc = prefs.findLocalAccount(cleanId)
                 if (localAcc != null) {
                     val verify = prefs.verifyLocalAccount(cleanId, cleanPass)
@@ -276,27 +215,6 @@ fun AuthScreen(
                         }
                     }
 
-                    val isOfficer = cleanEmail.contains("officer", ignoreCase = true) ||
-                        cleanEmail.contains("admin", ignoreCase = true) ||
-                        cleanEmail.endsWith(".gov", ignoreCase = true) ||
-                        cleanEmail.endsWith(".gov.in", ignoreCase = true)
-                    if (isOfficer) {
-                        val ts = System.currentTimeMillis()
-                        onLogin(
-                            CivicUser(
-                                id = "adm_$ts",
-                                name = "Ward Inspection Officer",
-                                email = cleanEmail,
-                                role = "admin",
-                                authProvider = "officer",
-                                avatarUrl = buildAvatarUrl("Ward Inspection Officer"),
-                                token = "admin_session_$ts",
-                                loginTime = ts.toString()
-                            )
-                        )
-                        return@launch
-                    }
-
                     errorMessage = "Account not found or incorrect password. Tap \"Create an account\" to register."
                 } else {
                     errorMessage = "Account not found. Please check your username or tap \"Create an account\"."
@@ -313,9 +231,7 @@ fun AuthScreen(
         val cleanEmail = regEmail.trim().lowercase()
         val pass = regPassword
         val confirm = regConfirmPassword
-
-        errorMessage = ""
-        successMessage = ""
+        clearBanners()
 
         if (cleanName.length < 2) {
             errorMessage = "Please enter your full name."
@@ -327,6 +243,10 @@ fun AuthScreen(
         }
         if (!isValidEmail(cleanEmail)) {
             errorMessage = "Please enter a valid email address."
+            return
+        }
+        if (cleanEmail == "officer@lokify.in" || cleanUser.equals("officer@lokify.in", ignoreCase = true)) {
+            errorMessage = "This account is reserved."
             return
         }
         if (pass.length < 6) {
@@ -382,8 +302,7 @@ fun AuthScreen(
 
     fun submitForgotLookup() {
         val cleanId = resetIdentifier.trim()
-        errorMessage = ""
-        successMessage = ""
+        clearBanners()
 
         if (cleanId.isBlank()) {
             errorMessage = "Enter your username or email address."
@@ -429,8 +348,7 @@ fun AuthScreen(
         val cleanId = resetIdentifier.trim()
         val newPass = resetNewPassword
         val confirmPass = resetConfirmPassword
-        errorMessage = ""
-        successMessage = ""
+        clearBanners()
 
         if (newPass.length < 6) {
             errorMessage = "New password must be at least 6 characters."
@@ -456,20 +374,10 @@ fun AuthScreen(
         }
     }
 
-    fun handleGoogleClick() {
-        errorMessage = ""
-        successMessage = ""
-        if (discoveredGoogleAccounts.size > 1) {
-            showGoogleChooser = true
-        } else {
-            onLaunchSystemGooglePicker()
-        }
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.pageBg)
+            .background(palette.bgMain)
     ) {
         Column(
             modifier = Modifier
@@ -482,30 +390,42 @@ fun AuthScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Minimal Lokify Branding
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            // Lokify Branding + Tagline
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(bottom = 24.dp)
             ) {
-                LokifyLogo(
-                    size = 38.dp,
-                    cornerRadius = 11.dp
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    LokifyLogo(
+                        size = 44.dp,
+                        cornerRadius = 13.dp
+                    )
+                    Text(
+                        text = "Lokify",
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = palette.primaryText,
+                        letterSpacing = (-0.5).sp
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Lokify",
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.titleText,
-                    letterSpacing = (-0.4).sp
+                    text = "Report civic issues. Track real fixes.",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = palette.secondaryText,
+                    textAlign = TextAlign.Center
                 )
             }
 
-            // Centered Login Card
+            // Centered Auth Card
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
                 color = palette.cardBg,
-                border = BorderStroke(1.dp, palette.cardBorder),
+                border = BorderStroke(1.dp, palette.border),
                 modifier = Modifier
                     .fillMaxWidth()
                     .widthIn(max = 400.dp)
@@ -520,11 +440,11 @@ fun AuthScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 26.dp)
+                            .padding(horizontal = 22.dp, vertical = 24.dp)
                     ) {
-                        if (errorMessage.isNotBlank()) {
+                        if (activeError.isNotBlank()) {
                             AuthStatusBanner(
-                                text = errorMessage,
+                                text = activeError,
                                 isError = true,
                                 palette = palette,
                                 modifier = Modifier.padding(bottom = 16.dp)
@@ -540,43 +460,85 @@ fun AuthScreen(
 
                         when (currentMode) {
                             AuthScreenMode.SIGN_IN -> {
-                                // 1. Username
+                                // Native Google Sign-In via Credential Manager + Firebase Auth
+                                PressablePillButton(
+                                    text = if (isGoogleLoading) "Connecting to Google..." else "Continue with Google",
+                                    isLoading = isGoogleLoading,
+                                    enabled = !anyLoading,
+                                    containerColor = palette.elevatedSurface,
+                                    pressedColor = palette.bgSecondary,
+                                    border = BorderStroke(1.dp, palette.border),
+                                    contentColor = palette.primaryText,
+                                    leadingContent = {
+                                        GoogleGLogo(Modifier.size(19.dp))
+                                        Spacer(Modifier.width(10.dp))
+                                    },
+                                    onClick = {
+                                        clearBanners()
+                                        onContinueWithGoogle()
+                                    }
+                                )
+
+                                Spacer(Modifier.height(18.dp))
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.weight(1f),
+                                        color = palette.divider
+                                    )
+                                    Text(
+                                        text = "or sign in with email",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = palette.mutedText
+                                    )
+                                    HorizontalDivider(
+                                        modifier = Modifier.weight(1f),
+                                        color = palette.divider
+                                    )
+                                }
+
+                                Spacer(Modifier.height(18.dp))
+
                                 Text(
-                                    text = "Username",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = palette.labelText
+                                    text = "Username or Email",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.primaryText
                                 )
                                 Spacer(Modifier.height(7.dp))
                                 SignInTextField(
                                     value = username,
                                     onValueChange = {
                                         username = it
-                                        if (errorMessage.isNotBlank()) errorMessage = ""
+                                        if (activeError.isNotBlank()) clearBanners()
                                     },
                                     placeholder = "Email or username",
                                     leadingIcon = Icons.Outlined.Person,
                                     palette = palette,
                                     imeAction = ImeAction.Next,
                                     keyboardType = KeyboardType.Email,
-                                    enabled = !isLoading
+                                    enabled = !anyLoading
                                 )
 
-                                Spacer(Modifier.height(16.dp))
+                                Spacer(Modifier.height(14.dp))
 
-                                // 2. Password
                                 Text(
                                     text = "Password",
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = palette.labelText
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.primaryText
                                 )
                                 Spacer(Modifier.height(7.dp))
                                 SignInTextField(
                                     value = password,
                                     onValueChange = {
                                         password = it
-                                        if (errorMessage.isNotBlank()) errorMessage = ""
+                                        if (activeError.isNotBlank()) clearBanners()
                                     },
                                     placeholder = "Enter password",
                                     leadingIcon = Icons.Outlined.Lock,
@@ -586,13 +548,12 @@ fun AuthScreen(
                                     onTogglePasswordVisibility = { showSignInPassword = !showSignInPassword },
                                     imeAction = ImeAction.Done,
                                     keyboardType = KeyboardType.Password,
-                                    onDone = { if (!isLoading) submitSignIn() },
-                                    enabled = !isLoading
+                                    onDone = { if (!anyLoading) submitSignIn() },
+                                    enabled = !anyLoading
                                 )
 
                                 Spacer(Modifier.height(8.dp))
 
-                                // 3. Forgot Password?
                                 Box(modifier = Modifier.fillMaxWidth()) {
                                     Text(
                                         text = "Forgot Password?",
@@ -602,9 +563,8 @@ fun AuthScreen(
                                         modifier = Modifier
                                             .align(Alignment.CenterEnd)
                                             .clip(RoundedCornerShape(6.dp))
-                                            .clickable(enabled = !isLoading) {
-                                                errorMessage = ""
-                                                successMessage = ""
+                                            .clickable(enabled = !anyLoading) {
+                                                clearBanners()
                                                 resetIdentifier = username.trim()
                                                 resetAccountFoundLocally = false
                                                 resetNewPassword = ""
@@ -615,22 +575,20 @@ fun AuthScreen(
                                     )
                                 }
 
-                                Spacer(Modifier.height(18.dp))
+                                Spacer(Modifier.height(16.dp))
 
-                                // 4. Sign In Button
                                 PressablePillButton(
                                     text = if (isLoading) "Signing in..." else "Sign in",
                                     isLoading = isLoading,
-                                    enabled = !isLoading,
-                                    containerColor = palette.oceanBlue,
-                                    pressedColor = palette.oceanBluePressed,
+                                    enabled = !anyLoading,
+                                    containerColor = palette.primary,
+                                    pressedColor = palette.primaryHover,
                                     contentColor = Color.White,
                                     onClick = { submitSignIn() }
                                 )
 
                                 Spacer(Modifier.height(14.dp))
 
-                                // 5. Create an Account
                                 Box(
                                     modifier = Modifier.fillMaxWidth(),
                                     contentAlignment = Alignment.Center
@@ -638,60 +596,17 @@ fun AuthScreen(
                                     Text(
                                         text = "Create an account",
                                         fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = palette.oceanBlueLink,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.primary,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .clickable(enabled = !isLoading) {
-                                                errorMessage = ""
-                                                successMessage = ""
+                                            .clickable(enabled = !anyLoading) {
+                                                clearBanners()
                                                 mode = AuthScreenMode.REGISTER
                                             }
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
                                 }
-
-                                Spacer(Modifier.height(14.dp))
-
-                                // 6. OR Divider
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.weight(1f),
-                                        color = palette.dividerColor
-                                    )
-                                    Text(
-                                        text = "Or",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        color = palette.secondaryText
-                                    )
-                                    HorizontalDivider(
-                                        modifier = Modifier.weight(1f),
-                                        color = palette.dividerColor
-                                    )
-                                }
-
-                                Spacer(Modifier.height(16.dp))
-
-                                // 7. Sign in with Google
-                                PressablePillButton(
-                                    text = "Sign in with Google",
-                                    isLoading = false,
-                                    enabled = !isLoading,
-                                    containerColor = palette.googleBtnBg,
-                                    pressedColor = palette.googleBtnPressed,
-                                    border = BorderStroke(1.dp, palette.googleBtnBorder),
-                                    contentColor = Color.White,
-                                    leadingContent = {
-                                        GoogleGLogo(Modifier.size(19.dp))
-                                        Spacer(Modifier.width(10.dp))
-                                    },
-                                    onClick = { handleGoogleClick() }
-                                )
                             }
 
                             AuthScreenMode.REGISTER -> {
@@ -706,15 +621,14 @@ fun AuthScreen(
                                         text = "Create an account",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = palette.labelText
+                                        color = palette.primaryText
                                     )
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .clickable(enabled = !isLoading) {
-                                                errorMessage = ""
-                                                successMessage = ""
+                                            .clickable(enabled = !anyLoading) {
+                                                clearBanners()
                                                 mode = AuthScreenMode.SIGN_IN
                                             }
                                             .padding(horizontal = 6.dp, vertical = 4.dp)
@@ -722,7 +636,7 @@ fun AuthScreen(
                                         Icon(
                                             Icons.AutoMirrored.Filled.ArrowBack,
                                             contentDescription = "Back",
-                                            tint = palette.oceanBlueLink,
+                                            tint = palette.primary,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(Modifier.width(4.dp))
@@ -730,56 +644,56 @@ fun AuthScreen(
                                             text = "Sign in",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = palette.oceanBlueLink
+                                            color = palette.primary
                                         )
                                     }
                                 }
 
-                                Text("Full Name", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                Text("Full Name", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                 Spacer(Modifier.height(6.dp))
                                 SignInTextField(
                                     value = regFullName,
-                                    onValueChange = { regFullName = it; errorMessage = "" },
+                                    onValueChange = { regFullName = it; clearBanners() },
                                     placeholder = "Your full name",
                                     leadingIcon = Icons.Outlined.Person,
                                     palette = palette,
                                     imeAction = ImeAction.Next,
-                                    enabled = !isLoading
+                                    enabled = !anyLoading
                                 )
 
                                 Spacer(Modifier.height(12.dp))
-                                Text("Username", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                Text("Username", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                 Spacer(Modifier.height(6.dp))
                                 SignInTextField(
                                     value = regUsername,
-                                    onValueChange = { regUsername = it; errorMessage = "" },
+                                    onValueChange = { regUsername = it; clearBanners() },
                                     placeholder = "Choose a username",
                                     leadingIcon = Icons.Outlined.Person,
                                     palette = palette,
                                     imeAction = ImeAction.Next,
-                                    enabled = !isLoading
+                                    enabled = !anyLoading
                                 )
 
                                 Spacer(Modifier.height(12.dp))
-                                Text("Email", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                Text("Email", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                 Spacer(Modifier.height(6.dp))
                                 SignInTextField(
                                     value = regEmail,
-                                    onValueChange = { regEmail = it; errorMessage = "" },
+                                    onValueChange = { regEmail = it; clearBanners() },
                                     placeholder = "you@example.com",
                                     leadingIcon = Icons.Outlined.Email,
                                     palette = palette,
                                     imeAction = ImeAction.Next,
                                     keyboardType = KeyboardType.Email,
-                                    enabled = !isLoading
+                                    enabled = !anyLoading
                                 )
 
                                 Spacer(Modifier.height(12.dp))
-                                Text("Password", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                Text("Password", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                 Spacer(Modifier.height(6.dp))
                                 SignInTextField(
                                     value = regPassword,
-                                    onValueChange = { regPassword = it; errorMessage = "" },
+                                    onValueChange = { regPassword = it; clearBanners() },
                                     placeholder = "At least 6 characters",
                                     leadingIcon = Icons.Outlined.Lock,
                                     palette = palette,
@@ -788,15 +702,15 @@ fun AuthScreen(
                                     onTogglePasswordVisibility = { showRegPassword = !showRegPassword },
                                     imeAction = ImeAction.Next,
                                     keyboardType = KeyboardType.Password,
-                                    enabled = !isLoading
+                                    enabled = !anyLoading
                                 )
 
                                 Spacer(Modifier.height(12.dp))
-                                Text("Confirm Password", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                Text("Confirm Password", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                 Spacer(Modifier.height(6.dp))
                                 SignInTextField(
                                     value = regConfirmPassword,
-                                    onValueChange = { regConfirmPassword = it; errorMessage = "" },
+                                    onValueChange = { regConfirmPassword = it; clearBanners() },
                                     placeholder = "Re-enter password",
                                     leadingIcon = Icons.Outlined.Lock,
                                     palette = palette,
@@ -805,8 +719,8 @@ fun AuthScreen(
                                     onTogglePasswordVisibility = { showRegPassword = !showRegPassword },
                                     imeAction = ImeAction.Done,
                                     keyboardType = KeyboardType.Password,
-                                    onDone = { if (!isLoading) submitRegister() },
-                                    enabled = !isLoading
+                                    onDone = { if (!anyLoading) submitRegister() },
+                                    enabled = !anyLoading
                                 )
 
                                 Spacer(Modifier.height(20.dp))
@@ -814,9 +728,9 @@ fun AuthScreen(
                                 PressablePillButton(
                                     text = if (isLoading) "Creating account..." else "Create Account",
                                     isLoading = isLoading,
-                                    enabled = !isLoading,
-                                    containerColor = palette.oceanBlue,
-                                    pressedColor = palette.oceanBluePressed,
+                                    enabled = !anyLoading,
+                                    containerColor = palette.primary,
+                                    pressedColor = palette.primaryHover,
                                     contentColor = Color.White,
                                     onClick = { submitRegister() }
                                 )
@@ -827,12 +741,11 @@ fun AuthScreen(
                                         text = "Already have an account? Sign in",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = palette.oceanBlueLink,
+                                        color = palette.primary,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .clickable(enabled = !isLoading) {
-                                                errorMessage = ""
-                                                successMessage = ""
+                                            .clickable(enabled = !anyLoading) {
+                                                clearBanners()
                                                 mode = AuthScreenMode.SIGN_IN
                                             }
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -852,15 +765,14 @@ fun AuthScreen(
                                         text = "Forgot Password",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = palette.labelText
+                                        color = palette.primaryText
                                     )
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(8.dp))
-                                            .clickable(enabled = !isLoading) {
-                                                errorMessage = ""
-                                                successMessage = ""
+                                            .clickable(enabled = !anyLoading) {
+                                                clearBanners()
                                                 mode = AuthScreenMode.SIGN_IN
                                             }
                                             .padding(horizontal = 6.dp, vertical = 4.dp)
@@ -868,7 +780,7 @@ fun AuthScreen(
                                         Icon(
                                             Icons.AutoMirrored.Filled.ArrowBack,
                                             contentDescription = "Back",
-                                            tint = palette.oceanBlueLink,
+                                            tint = palette.primary,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Spacer(Modifier.width(4.dp))
@@ -876,7 +788,7 @@ fun AuthScreen(
                                             text = "Sign in",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = palette.oceanBlueLink
+                                            color = palette.primary
                                         )
                                     }
                                 }
@@ -893,31 +805,31 @@ fun AuthScreen(
                                     modifier = Modifier.padding(bottom = 14.dp)
                                 )
 
-                                Text("Username or Email", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                Text("Username or Email", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                 Spacer(Modifier.height(6.dp))
                                 SignInTextField(
                                     value = resetIdentifier,
                                     onValueChange = {
                                         resetIdentifier = it
                                         resetAccountFoundLocally = false
-                                        errorMessage = ""
+                                        clearBanners()
                                     },
                                     placeholder = "Email or username",
                                     leadingIcon = Icons.Outlined.Person,
                                     palette = palette,
                                     imeAction = if (resetAccountFoundLocally) ImeAction.Next else ImeAction.Done,
                                     keyboardType = KeyboardType.Email,
-                                    onDone = { if (!isLoading && !resetAccountFoundLocally) submitForgotLookup() },
-                                    enabled = !isLoading && !resetAccountFoundLocally
+                                    onDone = { if (!anyLoading && !resetAccountFoundLocally) submitForgotLookup() },
+                                    enabled = !anyLoading && !resetAccountFoundLocally
                                 )
 
                                 if (resetAccountFoundLocally) {
                                     Spacer(Modifier.height(12.dp))
-                                    Text("New Password", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                    Text("New Password", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                     Spacer(Modifier.height(6.dp))
                                     SignInTextField(
                                         value = resetNewPassword,
-                                        onValueChange = { resetNewPassword = it; errorMessage = "" },
+                                        onValueChange = { resetNewPassword = it; clearBanners() },
                                         placeholder = "At least 6 characters",
                                         leadingIcon = Icons.Outlined.Lock,
                                         palette = palette,
@@ -926,15 +838,15 @@ fun AuthScreen(
                                         onTogglePasswordVisibility = { showResetPassword = !showResetPassword },
                                         imeAction = ImeAction.Next,
                                         keyboardType = KeyboardType.Password,
-                                        enabled = !isLoading
+                                        enabled = !anyLoading
                                     )
 
                                     Spacer(Modifier.height(12.dp))
-                                    Text("Confirm Password", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = palette.labelText)
+                                    Text("Confirm Password", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = palette.primaryText)
                                     Spacer(Modifier.height(6.dp))
                                     SignInTextField(
                                         value = resetConfirmPassword,
-                                        onValueChange = { resetConfirmPassword = it; errorMessage = "" },
+                                        onValueChange = { resetConfirmPassword = it; clearBanners() },
                                         placeholder = "Re-enter new password",
                                         leadingIcon = Icons.Outlined.Lock,
                                         palette = palette,
@@ -943,8 +855,8 @@ fun AuthScreen(
                                         onTogglePasswordVisibility = { showResetPassword = !showResetPassword },
                                         imeAction = ImeAction.Done,
                                         keyboardType = KeyboardType.Password,
-                                        onDone = { if (!isLoading) submitResetPassword() },
-                                        enabled = !isLoading
+                                        onDone = { if (!anyLoading) submitResetPassword() },
+                                        enabled = !anyLoading
                                     )
                                 }
 
@@ -957,9 +869,9 @@ fun AuthScreen(
                                         else -> "Continue"
                                     },
                                     isLoading = isLoading,
-                                    enabled = !isLoading,
-                                    containerColor = palette.oceanBlue,
-                                    pressedColor = palette.oceanBluePressed,
+                                    enabled = !anyLoading,
+                                    containerColor = palette.primary,
+                                    pressedColor = palette.primaryHover,
                                     contentColor = Color.White,
                                     onClick = {
                                         if (resetAccountFoundLocally) submitResetPassword()
@@ -973,18 +885,6 @@ fun AuthScreen(
             }
         }
     }
-
-    if (showGoogleChooser) {
-        GoogleAccountChooserBottomSheet(
-            accounts = discoveredGoogleAccounts,
-            onDismiss = { showGoogleChooser = false },
-            onSelectAccount = { acc -> finishGoogleLogin(acc) },
-            onOpenDevicePicker = {
-                showGoogleChooser = false
-                onLaunchSystemGooglePicker()
-            }
-        )
-    }
 }
 
 @Composable
@@ -992,8 +892,8 @@ private fun SignInTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    leadingIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    palette: SignInPalette,
+    leadingIcon: ImageVector,
+    palette: LokifyPalette,
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     onTogglePasswordVisibility: (() -> Unit)? = null,
@@ -1010,7 +910,7 @@ private fun SignInTextField(
             Text(
                 text = placeholder,
                 fontSize = 13.sp,
-                color = palette.secondaryText.copy(alpha = 0.75f)
+                color = palette.mutedText
             )
         },
         leadingIcon = {
@@ -1048,16 +948,16 @@ private fun SignInTextField(
         ),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = palette.oceanBlue,
-            unfocusedBorderColor = palette.inputBorder,
-            disabledBorderColor = palette.inputBorder.copy(alpha = 0.6f),
-            focusedContainerColor = palette.inputBg,
-            unfocusedContainerColor = palette.inputBg,
-            disabledContainerColor = palette.inputBg.copy(alpha = 0.75f),
-            focusedTextColor = palette.labelText,
-            unfocusedTextColor = palette.labelText,
+            focusedBorderColor = palette.primary,
+            unfocusedBorderColor = palette.border,
+            disabledBorderColor = palette.border.copy(alpha = 0.6f),
+            focusedContainerColor = palette.bgSecondary,
+            unfocusedContainerColor = palette.bgSecondary,
+            disabledContainerColor = palette.bgSecondary.copy(alpha = 0.75f),
+            focusedTextColor = palette.primaryText,
+            unfocusedTextColor = palette.primaryText,
             disabledTextColor = palette.secondaryText,
-            cursorColor = palette.oceanBlue
+            cursorColor = palette.primary
         ),
         modifier = Modifier.fillMaxWidth()
     )
@@ -1103,7 +1003,7 @@ private fun PressablePillButton(
         contentPadding = PaddingValues(vertical = 13.dp, horizontal = 18.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(50.dp)
             .scale(scale)
     ) {
         if (isLoading) {
@@ -1130,12 +1030,12 @@ private fun PressablePillButton(
 private fun AuthStatusBanner(
     text: String,
     isError: Boolean,
-    palette: SignInPalette,
+    palette: LokifyPalette,
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = if (isError) palette.errorBg else palette.successBg,
+        shape = RoundedCornerShape(14.dp),
+        color = if (isError) palette.errorSoft else palette.successSoft,
         border = BorderStroke(1.dp, if (isError) palette.errorBorder else palette.successBorder),
         modifier = modifier.fillMaxWidth()
     ) {

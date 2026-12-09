@@ -32,7 +32,15 @@ export function getOrCreateDeviceId() {
 }
 
 export function getStoredUser() {
-  return readJson('auth_session', null);
+  const user = readJson('auth_session', null);
+  if (!user) return null;
+  const isOfficialAdmin =
+    user.role === 'admin' &&
+    String(user.email || '').trim().toLowerCase() === 'officer@lokify.in';
+  return {
+    ...user,
+    role: isOfficialAdmin ? 'admin' : 'citizen',
+  };
 }
 
 export function saveStoredUser(user) {
@@ -134,6 +142,9 @@ export function findLocalAccount(identifier) {
 export async function registerLocalAccount({ username, email, fullName, password }) {
   const cleanUser = username.trim();
   const cleanEmail = email.trim().toLowerCase();
+  if (cleanEmail === 'officer@lokify.in' || cleanUser.toLowerCase() === 'officer@lokify.in') {
+    throw new Error('This account is reserved.');
+  }
   const list = readJson('registered_accounts', []);
   if (list.some((a) => a.username?.toLowerCase() === cleanUser.toLowerCase())) {
     throw new Error('This username is already taken.');
@@ -144,10 +155,7 @@ export async function registerLocalAccount({ username, email, fullName, password
 
   const salt = Math.random().toString(36).slice(2, 18);
   const passwordHash = await sha256Hex(`${salt}:${password}`);
-  const role =
-    cleanEmail.includes('officer') || cleanEmail.includes('admin') || cleanEmail.endsWith('.gov')
-      ? 'admin'
-      : 'citizen';
+  const role = 'citizen';
   const resolvedName = fullName.trim() || cleanUser;
 
   const record = {
@@ -165,8 +173,8 @@ export async function registerLocalAccount({ username, email, fullName, password
     id: record.id,
     name: record.fullName,
     email: record.email,
-    role: record.role,
-    authProvider: role === 'admin' ? 'officer' : 'email',
+    role: 'citizen',
+    authProvider: 'email',
     avatarUrl: buildAvatarUrl(record.fullName),
     token: `session_${Date.now()}`,
     loginTime: String(Date.now()),
@@ -176,6 +184,9 @@ export async function registerLocalAccount({ username, email, fullName, password
 export async function verifyLocalAccount(identifier, password) {
   const acc = findLocalAccount(identifier);
   if (!acc) throw new Error('Account not found.');
+  if (String(acc.email || '').trim().toLowerCase() === 'officer@lokify.in') {
+    throw new Error('Use the official admin credentials to sign in.');
+  }
   const expected = await sha256Hex(`${acc.salt}:${password}`);
   if (expected !== acc.passwordHash) {
     throw new Error('Incorrect password. Please try again or reset via Forgot Password?');
@@ -185,8 +196,8 @@ export async function verifyLocalAccount(identifier, password) {
     id: acc.id,
     name,
     email: acc.email,
-    role: acc.role,
-    authProvider: acc.role === 'admin' ? 'officer' : 'email',
+    role: 'citizen',
+    authProvider: 'email',
     avatarUrl: buildAvatarUrl(name),
     token: `session_${Date.now()}`,
     loginTime: String(Date.now()),

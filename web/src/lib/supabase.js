@@ -207,16 +207,13 @@ export async function signInSupabaseEmailPassword(email, password) {
   const u = data.user;
   const mail = (u.email || email).trim().toLowerCase();
   const name = u.user_metadata?.full_name || u.user_metadata?.username || formatDisplayNameFromEmail(mail);
-  const role =
-    mail.includes('officer') || mail.includes('admin') || mail.endsWith('.gov')
-      ? 'admin'
-      : 'citizen';
+  const role = 'citizen';
   return {
     id: u.id,
     name,
     email: mail,
     role,
-    authProvider: role === 'admin' ? 'officer' : 'email',
+    authProvider: 'email',
     avatarUrl: buildAvatarUrl(name),
     token: data.session?.access_token || `session_${Date.now()}`,
     loginTime: String(Date.now()),

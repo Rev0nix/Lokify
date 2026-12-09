@@ -73,7 +73,9 @@ export default function App() {
   const geocodedIdsRef = useRef(new Set());
   const toastTimerRef = useRef(null);
 
-  const isOfficer = currentUser?.role === 'admin';
+  const isOfficer =
+    currentUser?.role === 'admin' &&
+    String(currentUser?.email || '').trim().toLowerCase() === 'officer@lokify.in';
 
   // Apply Dark Mode class on <html>
   useEffect(() => {

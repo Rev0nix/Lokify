@@ -30,6 +30,7 @@ data class LokifyPalette(
     val bgMain: Color,
     val bgSecondary: Color,
     val cardBg: Color,
+    val elevatedSurface: Color,
     val primary: Color,
     val primaryHover: Color,
     val secondary: Color,
@@ -39,6 +40,7 @@ data class LokifyPalette(
     val secondaryText: Color,
     val mutedText: Color,
     val border: Color,
+    val divider: Color,
     val success: Color,
     val successText: Color,
     val successSoft: Color,
@@ -62,16 +64,18 @@ val LightLokifyPalette = LokifyPalette(
     bgMain = Color(0xFFF6F9FC),
     bgSecondary = Color(0xFFEDF3F8),
     cardBg = Color(0xFFFFFFFF),
-    primary = Color(0xFF0077B6),
-    primaryHover = Color(0xFF025E91),
-    secondary = Color(0xFF0EA5E9),
-    lightLavender = Color(0xFFE6F4FA),
-    lavenderBorder = Color(0xFFB6E0F5),
+    elevatedSurface = Color(0xFFE2E8F0),
+    primary = Color(0xFF00A878),
+    primaryHover = Color(0xFF008F66),
+    secondary = Color(0xFF16A765),
+    lightLavender = Color(0xFFE6F7F1),
+    lavenderBorder = Color(0xFFB3E6D6),
     primaryText = Color(0xFF0F172A),
     secondaryText = Color(0xFF64748B),
-    mutedText = Color(0xFF64748B),
+    mutedText = Color(0xFF777777),
     border = Color(0xFFE2E8F0),
-    success = Color(0xFF20B486),
+    divider = Color(0xFFE2E8F0),
+    success = Color(0xFF16A765),
     successText = Color(0xFF13805D),
     successSoft = Color(0xFFEAF9F4),
     successBorder = Color(0xFFB9EAD9),
@@ -79,49 +83,51 @@ val LightLokifyPalette = LokifyPalette(
     warningText = Color(0xFFA47210),
     warningSoft = Color(0xFFFDF6E6),
     warningBorder = Color(0xFFF5DFA9),
-    error = Color(0xFFE56A73),
+    error = Color(0xFFD98E98),
     errorText = Color(0xFFB93843),
     errorSoft = Color(0xFFFDF0F1),
     errorBorder = Color(0xFFF5C9CC),
-    sky = Color(0xFF0284C7),
-    skyText = Color(0xFF0369A1),
-    skySoft = Color(0xFFE8F5FD),
-    skyBorder = Color(0xFFBAE2FA)
+    sky = Color(0xFF00A878),
+    skyText = Color(0xFF007F5B),
+    skySoft = Color(0xFFE6F7F1),
+    skyBorder = Color(0xFFB3E6D6)
 )
 
 val DarkLokifyPalette = LokifyPalette(
     isDark = true,
-    bgMain = Color(0xFF0B1324),
-    bgSecondary = Color(0xFF111C33),
-    cardBg = Color(0xFF152038),
-    primary = Color(0xFF0EA5E9),
-    primaryHover = Color(0xFF0284C7),
-    secondary = Color(0xFF38BDF8),
-    lightLavender = Color(0xFF132A46),
-    lavenderBorder = Color(0xFF234B75),
-    primaryText = Color(0xFFF8FAFC),
-    secondaryText = Color(0xFF94A3B8),
-    mutedText = Color(0xFF8191A8),
-    border = Color(0xFF233354),
-    success = Color(0xFF20B486),
-    successText = Color(0xFF4CE0B1),
-    successSoft = Color(0xFF132D28),
-    successBorder = Color(0xFF225449),
+    bgMain = Color(0xFF101010),
+    bgSecondary = Color(0xFF292929),
+    cardBg = Color(0xFF202020),
+    elevatedSurface = Color(0xFF353535),
+    primary = Color(0xFF00A878),
+    primaryHover = Color(0xFF008F66),
+    secondary = Color(0xFF16A765),
+    lightLavender = Color(0xFF152922),
+    lavenderBorder = Color(0xFF1F473A),
+    primaryText = Color(0xFFF5F5F5),
+    secondaryText = Color(0xFFAAAAAA),
+    mutedText = Color(0xFF777777),
+    border = Color(0xFF303030),
+    divider = Color(0xFF303030),
+    success = Color(0xFF16A765),
+    successText = Color(0xFF16A765),
+    successSoft = Color(0xFF152921),
+    successBorder = Color(0xFF214A38),
     warning = Color(0xFFEAB64B),
-    warningText = Color(0xFFF7CE76),
-    warningSoft = Color(0xFF2B2417),
-    warningBorder = Color(0xFF564723),
-    error = Color(0xFFE56A73),
-    errorText = Color(0xFFFF8F97),
-    errorSoft = Color(0xFF2E1B20),
-    errorBorder = Color(0xFF5A2E37),
-    sky = Color(0xFF38BDF8),
-    skyText = Color(0xFF7DD3FC),
-    skySoft = Color(0xFF162838),
-    skyBorder = Color(0xFF254863)
+    warningText = Color(0xFFEAB64B),
+    warningSoft = Color(0xFF282217),
+    warningBorder = Color(0xFF473B22),
+    error = Color(0xFFD98E98),
+    errorText = Color(0xFFD98E98),
+    errorSoft = Color(0xFF2A1D20),
+    errorBorder = Color(0xFF4C3035),
+    sky = Color(0xFF00A878),
+    skyText = Color(0xFF7AD7BC),
+    skySoft = Color(0xFF152922),
+    skyBorder = Color(0xFF22473B)
 )
 
-val LocalLokifyPalette = staticCompositionLocalOf { LightLokifyPalette }
+val LocalLokifyPalette = staticCompositionLocalOf { DarkLokifyPalette }
 
 object LokifyTheme {
     val colors: LokifyPalette
@@ -132,30 +138,30 @@ object LokifyTheme {
 
 // Legacy alias kept for minimal friction during migration; prefer LokifyTheme.colors
 object LokifyColors {
-    val PrimaryIndigo = Color(0xFF0077B6)
-    val PrimaryIndigoDark = Color(0xFF025E91)
-    val SecondaryEmerald = Color(0xFF20B486)
-    val BgMain = Color(0xFFF6F9FC)
-    val BgSecondary = Color(0xFFEDF3F8)
-    val TextPrimary = Color(0xFF0F172A)
-    val TextSecondary = Color(0xFF64748B)
-    val TextMuted = Color(0xFF64748B)
-    val BorderSubtle = Color(0xFFE2E8F0)
-    val Rose = Color(0xFFE56A73)
-    val RoseDark = Color(0xFFB93843)
-    val RoseSoft = Color(0xFFFDF0F1)
-    val RoseBorder = Color(0xFFF5C9CC)
+    val PrimaryIndigo = Color(0xFF00A878)
+    val PrimaryIndigoDark = Color(0xFF008F66)
+    val SecondaryEmerald = Color(0xFF16A765)
+    val BgMain = Color(0xFF101010)
+    val BgSecondary = Color(0xFF292929)
+    val TextPrimary = Color(0xFFF5F5F5)
+    val TextSecondary = Color(0xFFAAAAAA)
+    val TextMuted = Color(0xFF777777)
+    val BorderSubtle = Color(0xFF303030)
+    val Rose = Color(0xFFD98E98)
+    val RoseDark = Color(0xFFD98E98)
+    val RoseSoft = Color(0xFF2A1D20)
+    val RoseBorder = Color(0xFF4C3035)
     val Amber = Color(0xFFEAB64B)
-    val AmberSoft = Color(0xFFFDF6E6)
-    val AmberBorder = Color(0xFFF5DFA9)
-    val EmeraldDark = Color(0xFF13805D)
-    val EmeraldSoft = Color(0xFFEAF9F4)
-    val EmeraldBorder = Color(0xFFB9EAD9)
-    val PrimaryIndigoSoft = Color(0xFFE6F4FA)
-    val PrimaryIndigoBorder = Color(0xFFB6E0F5)
-    val Sky = Color(0xFF0284C7)
-    val SkySoft = Color(0xFFE8F5FD)
-    val SkyBorder = Color(0xFFBAE2FA)
+    val AmberSoft = Color(0xFF282217)
+    val AmberBorder = Color(0xFF473B22)
+    val EmeraldDark = Color(0xFF16A765)
+    val EmeraldSoft = Color(0xFF152921)
+    val EmeraldBorder = Color(0xFF214A38)
+    val PrimaryIndigoSoft = Color(0xFF152922)
+    val PrimaryIndigoBorder = Color(0xFF1F473A)
+    val Sky = Color(0xFF00A878)
+    val SkySoft = Color(0xFF152922)
+    val SkyBorder = Color(0xFF22473B)
 }
 
 private fun buildTypography(palette: LokifyPalette): Typography = Typography(
@@ -197,7 +203,7 @@ private fun buildTypography(palette: LokifyPalette): Typography = Typography(
 
 @Composable
 fun LokifyTheme(
-    darkTheme: Boolean = false,
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val palette = if (darkTheme) DarkLokifyPalette else LightLokifyPalette
@@ -208,7 +214,7 @@ fun LokifyTheme(
             primaryContainer = palette.lightLavender,
             onPrimaryContainer = palette.primaryText,
             secondary = palette.secondary,
-            onSecondary = Color(0xFF0B1324),
+            onSecondary = Color.White,
             secondaryContainer = palette.successSoft,
             onSecondaryContainer = palette.successText,
             background = palette.bgMain,
@@ -217,9 +223,13 @@ fun LokifyTheme(
             onSurface = palette.primaryText,
             surfaceVariant = palette.bgSecondary,
             onSurfaceVariant = palette.secondaryText,
+            surfaceContainer = palette.cardBg,
+            surfaceContainerHigh = palette.elevatedSurface,
+            surfaceContainerHighest = palette.elevatedSurface,
             outline = palette.border,
+            outlineVariant = palette.divider,
             error = palette.error,
-            onError = Color.White
+            onError = Color(0xFF101010)
         )
     } else {
         lightColorScheme(
@@ -238,6 +248,7 @@ fun LokifyTheme(
             surfaceVariant = palette.bgSecondary,
             onSurfaceVariant = palette.secondaryText,
             outline = palette.border,
+            outlineVariant = palette.divider,
             error = palette.error,
             onError = Color.White
         )

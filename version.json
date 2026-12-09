@@ -1,13 +1,14 @@
 {
-  "version": "2.1.5",
-  "versionCode": 20105,
-  "releaseName": "Lokify v2.1.5 – Direct Bengaluru Welcome Launch",
-  "releaseDate": "2026-12-02",
-  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.5/Lokify.apk",
+  "version": "2.1.6",
+  "versionCode": 20106,
+  "releaseName": "Lokify v2.1.6 – Firebase Google Sign-In & Black Dark UI",
+  "releaseDate": "2026-12-10",
+  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.6/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Direct Launch to Welcome Screen: Bypassed the OS cold-start logo splash window and removed initial fade-in delay so Lokify opens straight into the Ocean Blue Bengaluru welcome loading screen.",
-    "Preserved all Ocean Blue Light/Dark UI screens, round center Report button, Sign In flows, and Map layers."
+    "Firebase Authentication + Android Credential Manager Google Sign-In (native account chooser bottom sheet).",
+    "Updated package ID to com.rev0nix.Lokify and applied #101010 black dark theme across all screens while preserving the Profile layout.",
+    "Restricted ward officer admin access exclusively to officer@lokify.in and preserved Supabase civic issues and storage."
   ],
   "forceUpdate": false
 }

@@ -42,11 +42,17 @@ class SessionPrefs(context: Context) {
             val obj = JSONObject(raw)
             val email = obj.optString("email")
             if (email.isBlank()) return null
+            val rawRole = obj.optString("role", "citizen")
+            val safeRole = if (rawRole == "admin" && email.equals("officer@lokify.in", ignoreCase = true)) {
+                "admin"
+            } else {
+                "citizen"
+            }
             CivicUser(
                 id = obj.optString("id"),
                 name = obj.optString("name", "Citizen"),
                 email = email,
-                role = obj.optString("role", "citizen"),
+                role = safeRole,
                 authProvider = obj.optString("authProvider", "email"),
                 avatarUrl = obj.optString("avatarUrl", ""),
                 token = obj.optString("token", ""),
@@ -156,10 +162,21 @@ class SessionPrefs(context: Context) {
         prefs.edit().putString("map_layer", layer.id).apply()
     }
 
-    fun isDarkMode(): Boolean = prefs.getBoolean("dark_mode", false)
+    fun isDarkMode(): Boolean = prefs.getBoolean("dark_mode", true)
 
     fun saveDarkMode(enabled: Boolean) {
         prefs.edit().putBoolean("dark_mode", enabled).apply()
+    }
+
+    fun deleteLocalAccount(identifier: String) {
+        val clean = identifier.trim()
+        if (clean.isBlank()) return
+        val remaining = getStoredAccounts().filterNot { acc ->
+            acc.email.equals(clean, ignoreCase = true) ||
+                acc.username.equals(clean, ignoreCase = true) ||
+                acc.id == clean
+        }
+        saveStoredAccounts(remaining)
     }
 
     fun getAlerts(): List<ActivityAlert> {
@@ -279,6 +296,9 @@ class SessionPrefs(context: Context) {
     ): Result<CivicUser> {
         val cleanUser = username.trim()
         val cleanEmail = email.trim().lowercase()
+        if (cleanEmail == "officer@lokify.in" || cleanUser.equals("officer@lokify.in", ignoreCase = true)) {
+            return Result.failure(Exception("This account is reserved."))
+        }
         val existing = getStoredAccounts()
         if (existing.any { it.username.equals(cleanUser, ignoreCase = true) }) {
             return Result.failure(Exception("This username is already taken."))
@@ -290,11 +310,7 @@ class SessionPrefs(context: Context) {
         val salt = UUID.randomUUID().toString().replace("-", "").take(16)
         val ts = System.currentTimeMillis()
         val resolvedName = fullName.trim().ifBlank { cleanUser }
-        val role = if (
-            cleanEmail.contains("officer", ignoreCase = true) ||
-            cleanEmail.contains("admin", ignoreCase = true) ||
-            cleanEmail.endsWith(".gov", ignoreCase = true)
-        ) "admin" else "citizen"
+        val role = "citizen"
 
         val record = StoredAuthAccount(
             id = "usr_${stableAccountHashId(cleanEmail.ifBlank { cleanUser })}",
@@ -312,8 +328,8 @@ class SessionPrefs(context: Context) {
                 id = record.id,
                 name = record.fullName,
                 email = record.email,
-                role = record.role,
-                authProvider = if (record.role == "admin") "officer" else "email",
+                role = "citizen",
+                authProvider = "email",
                 avatarUrl = buildAvatarUrl(record.fullName),
                 token = "session_$ts",
                 loginTime = ts.toString()
@@ -324,6 +340,9 @@ class SessionPrefs(context: Context) {
     fun verifyLocalAccount(identifier: String, password: String): Result<CivicUser> {
         val acc = findLocalAccount(identifier)
             ?: return Result.failure(Exception("Account not found."))
+        if (acc.email.equals("officer@lokify.in", ignoreCase = true)) {
+            return Result.failure(Exception("Use the official admin credentials to sign in."))
+        }
         val expectedHash = hashPassword(password, acc.salt)
         if (expectedHash != acc.passwordHash) {
             return Result.failure(Exception("Incorrect password. Please try again or reset via Forgot Password?"))
@@ -334,8 +353,8 @@ class SessionPrefs(context: Context) {
                 id = acc.id,
                 name = acc.fullName.ifBlank { acc.username },
                 email = acc.email,
-                role = acc.role,
-                authProvider = if (acc.role == "admin") "officer" else "email",
+                role = "citizen",
+                authProvider = "email",
                 avatarUrl = buildAvatarUrl(acc.fullName.ifBlank { acc.username }),
                 token = "session_$ts",
                 loginTime = ts.toString()

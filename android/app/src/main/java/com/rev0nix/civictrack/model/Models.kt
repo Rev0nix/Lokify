@@ -20,7 +20,8 @@ data class CivicUser(
     val token: String = "",
     val loginTime: String = ""
 ) {
-    val isAdmin: Boolean get() = role == "admin"
+    val isAdmin: Boolean
+        get() = role == "admin" && email.equals("officer@lokify.in", ignoreCase = true)
     val isGoogleUser: Boolean get() = authProvider.contains("google", ignoreCase = true)
 }
 
@@ -134,7 +135,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.successSoft,
         palette.successBorder,
         palette.success,
-        0xFF20B486.toInt()
+        0xFF16A765.toInt()
     )
     "In Progress" -> StatusStyle(
         "In Progress",
@@ -150,7 +151,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.skySoft,
         palette.skyBorder,
         palette.sky,
-        0xFF0284C7.toInt()
+        0xFF00A878.toInt()
     )
     "Acknowledged" -> StatusStyle(
         "Acknowledged",
@@ -158,7 +159,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.lightLavender,
         palette.lavenderBorder,
         palette.primary,
-        0xFF0077B6.toInt()
+        0xFF00A878.toInt()
     )
     "Reopened" -> StatusStyle(
         "Reopened",
@@ -166,7 +167,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.errorSoft,
         palette.errorBorder,
         palette.error,
-        0xFFE56A73.toInt()
+        0xFFD98E98.toInt()
     )
     else -> StatusStyle(
         "Open",
@@ -174,7 +175,7 @@ fun getStatusStyle(status: String?, palette: LokifyPalette = LightLokifyPalette)
         palette.bgSecondary,
         palette.border,
         palette.mutedText,
-        if (palette == DarkLokifyPalette) 0xFF8992A6.toInt() else 0xFF778091.toInt()
+        if (palette == DarkLokifyPalette) 0xFF777777.toInt() else 0xFF778091.toInt()
     )
 }
 
@@ -226,7 +227,7 @@ fun formatDisplayNameFromEmail(email: String): String {
 }
 
 fun buildAvatarUrl(name: String): String =
-    "https://ui-avatars.com/api/?name=${name.trim().replace(" ", "+")}&background=0077B6&color=fff&bold=true"
+    "https://ui-avatars.com/api/?name=${name.trim().replace(" ", "+")}&background=00A878&color=fff&bold=true"
 
 fun parseIsoTimestampMillis(dateInput: String?): Long {
     if (dateInput.isNullOrBlank()) return 0L

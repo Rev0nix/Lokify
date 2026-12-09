@@ -1,5 +1,6 @@
 package com.rev0nix.civictrack
 
+import com.rev0nix.civictrack.model.CivicUser
 import com.rev0nix.civictrack.model.analyzePriority
 import com.rev0nix.civictrack.model.formatIssueId
 import com.rev0nix.civictrack.model.mapToDbCategoryId
@@ -50,5 +51,18 @@ class CivicLogicUnitTest {
         assertEquals(0.0, distSame, 0.01)
         assertTrue(CivicNativeBridge.isDuplicateLocation(12.9716, 77.5946, 12.9719, 77.5948))
         assertTrue(CivicNativeBridge.calculatePriorityScore(1, 2, true) == 100)
+    }
+
+    @Test
+    fun onlyOfficialOfficerEmailGetsAdminAccess() {
+        val officialOfficer = CivicUser(id = "1", name = "Officer", email = "officer@lokify.in", role = "admin")
+        val otherAdminEmail = CivicUser(id = "2", name = "Admin", email = "admin@lokify.in", role = "admin")
+        val randomOfficerName = CivicUser(id = "3", name = "Ward Officer", email = "ward.officer@gmail.com", role = "admin")
+        val govEmail = CivicUser(id = "4", name = "Gov", email = "user@city.gov.in", role = "admin")
+
+        assertTrue(officialOfficer.isAdmin)
+        assertFalse(otherAdminEmail.isAdmin)
+        assertFalse(randomOfficerName.isAdmin)
+        assertFalse(govEmail.isAdmin)
     }
 }

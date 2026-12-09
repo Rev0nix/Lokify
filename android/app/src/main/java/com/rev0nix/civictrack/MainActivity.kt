@@ -1,7 +1,6 @@
 package com.rev0nix.civictrack
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
@@ -33,6 +32,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,18 +59,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
-import com.google.android.gms.common.api.ApiException
 import com.rev0nix.civictrack.data.SessionPrefs
 import com.rev0nix.civictrack.data.SupabaseRepository
 import com.rev0nix.civictrack.model.ActivityAlert
 import com.rev0nix.civictrack.model.AppUpdateInfo
 import com.rev0nix.civictrack.model.CivicIssue
 import com.rev0nix.civictrack.model.CivicUser
-import com.rev0nix.civictrack.model.GoogleAccountItem
 import com.rev0nix.civictrack.model.LocationUiState
 import com.rev0nix.civictrack.model.analyzePriority
-import com.rev0nix.civictrack.model.buildAvatarUrl
-import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
+import com.rev0nix.civictrack.services.GoogleAuthResult
 import com.rev0nix.civictrack.services.NativeGoogleAuthHelper
 import com.rev0nix.civictrack.services.NativeLocationService
 import com.rev0nix.civictrack.services.NativeUpdaterService
@@ -103,9 +103,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.AppTheme_NoActionBar)
         super.onCreate(savedInstanceState)
+        val darkBarColor = AndroidColor.parseColor("#101010")
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#031930")),
-            navigationBarStyle = SystemBarStyle.dark(AndroidColor.parseColor("#031930"))
+            statusBarStyle = SystemBarStyle.dark(darkBarColor),
+            navigationBarStyle = SystemBarStyle.dark(darkBarColor)
         )
         setContent {
             val prefs = remember { SessionPrefs(this) }
@@ -114,15 +115,15 @@ class MainActivity : ComponentActivity() {
 
             SideEffect {
                 this@MainActivity.enableEdgeToEdge(
-                    statusBarStyle = when {
-                        showSplash -> SystemBarStyle.dark(AndroidColor.parseColor("#031930"))
-                        isDarkMode -> SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
-                        else -> SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    statusBarStyle = if (showSplash || isDarkMode) {
+                        SystemBarStyle.dark(darkBarColor)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     },
-                    navigationBarStyle = when {
-                        showSplash -> SystemBarStyle.dark(AndroidColor.parseColor("#031930"))
-                        isDarkMode -> SystemBarStyle.dark(AndroidColor.parseColor("#152038"))
-                        else -> SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    navigationBarStyle = if (showSplash || isDarkMode) {
+                        SystemBarStyle.dark(darkBarColor)
+                    } else {
+                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     }
                 )
             }
@@ -152,13 +153,19 @@ fun LokifyApp(
     val colors = LokifyTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val prefs = remember { SessionPrefs(context) }
     val repo = remember { SupabaseRepository() }
     val deviceId = remember { prefs.getOrCreateDeviceId() }
 
-    var currentUser by remember { mutableStateOf(prefs.getUser()) }
-    var discoveredAccounts by remember { mutableStateOf(NativeGoogleAuthHelper.discoverAccounts(context, prefs)) }
+    var currentUser by remember {
+        mutableStateOf(
+            prefs.getUser() ?: NativeGoogleAuthHelper.currentFirebaseUser()?.also { prefs.saveUser(it) }
+        )
+    }
+    var isGoogleLoading by remember { mutableStateOf(false) }
+    var authExternalError by remember { mutableStateOf("") }
 
     var activeTab by remember { mutableStateOf("feed") }
     var previousTab by remember { mutableStateOf("feed") }
@@ -261,65 +268,42 @@ fun LokifyApp(
         }
     }
 
-    // Native Google Account Pickers (Play Services + OS AccountManager fallback)
-    fun completeGoogleSignIn(account: GoogleAccountItem) {
-        prefs.saveCachedGoogleAccount(account)
-        discoveredAccounts = NativeGoogleAuthHelper.discoverAccounts(context, prefs)
-        val ts = System.currentTimeMillis()
-        val user = CivicUser(
-            id = account.id,
-            name = account.displayName.ifBlank { formatDisplayNameFromEmail(account.email) },
-            email = account.email,
-            role = "citizen",
-            authProvider = account.authProvider,
-            avatarUrl = account.photoUrl.ifBlank { buildAvatarUrl(account.displayName) },
-            token = account.idToken.ifBlank { "google_session_$ts" },
-            loginTime = ts.toString()
-        )
-        currentUser = user
-        prefs.saveUser(user)
-        showToast("Welcome ${user.name}!", "success")
-    }
-
-    val systemPickerLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            val acc = NativeGoogleAuthHelper.parseSystemPickerResult(result.data)
-            if (acc != null) {
-                completeGoogleSignIn(acc)
+    fun launchGoogleSignIn() {
+        if (isGoogleLoading) return
+        scope.launch {
+            isGoogleLoading = true
+            authExternalError = ""
+            try {
+                when (val result = NativeGoogleAuthHelper.signInWithGoogle(context)) {
+                    is GoogleAuthResult.Success -> {
+                        currentUser = result.user
+                        prefs.saveUser(result.user)
+                        showToast("Welcome ${result.user.name}!", "success")
+                    }
+                    is GoogleAuthResult.Cancelled -> {
+                        val msg = "Google sign-in was cancelled."
+                        authExternalError = msg
+                        snackbarHostState.showSnackbar(msg)
+                    }
+                    is GoogleAuthResult.NoCredentials -> {
+                        authExternalError = result.message
+                        val action = snackbarHostState.showSnackbar(
+                            message = result.message,
+                            actionLabel = "Add Account",
+                            duration = SnackbarDuration.Long
+                        )
+                        if (action == SnackbarResult.ActionPerformed) {
+                            runCatching { context.startActivity(NativeGoogleAuthHelper.buildAddGoogleAccountIntent()) }
+                        }
+                    }
+                    is GoogleAuthResult.Error -> {
+                        authExternalError = result.message
+                        snackbarHostState.showSnackbar(result.message)
+                    }
+                }
+            } finally {
+                isGoogleLoading = false
             }
-        }
-    }
-
-    val googleSignInLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        try {
-            val acc = NativeGoogleAuthHelper.parsePlayServicesResult(result.data)
-            if (acc != null) {
-                completeGoogleSignIn(acc)
-                return@rememberLauncherForActivityResult
-            }
-        } catch (e: ApiException) {
-            if (e.statusCode == 12501) return@rememberLauncherForActivityResult
-            // Status 10 / 12500 -> fallback to OS Google Account Chooser
-            systemPickerLauncher.launch(NativeGoogleAuthHelper.buildSystemAccountPickerIntent())
-            return@rememberLauncherForActivityResult
-        } catch (_: Exception) {
-        }
-        if (result.resultCode == Activity.RESULT_OK) {
-            val acc = NativeGoogleAuthHelper.parseSystemPickerResult(result.data)
-            if (acc != null) completeGoogleSignIn(acc)
-        }
-    }
-
-    fun launchSystemGooglePicker() {
-        val (intent, isPlayServices) = NativeGoogleAuthHelper.buildGoogleSignInIntent(context)
-        if (isPlayServices) {
-            googleSignInLauncher.launch(intent)
-        } else {
-            systemPickerLauncher.launch(intent)
         }
     }
 
@@ -394,24 +378,13 @@ fun LokifyApp(
         val activeUser = currentUser
         if (activeUser == null) {
             AuthScreen(
-                discoveredGoogleAccounts = discoveredAccounts,
-                onLaunchSystemGooglePicker = { launchSystemGooglePicker() },
+                isGoogleLoading = isGoogleLoading,
+                externalError = authExternalError,
+                onClearExternalError = { authExternalError = "" },
+                onContinueWithGoogle = { launchGoogleSignIn() },
                 onLogin = { user ->
                     currentUser = user
                     prefs.saveUser(user)
-                    if (user.isGoogleUser) {
-                        prefs.saveCachedGoogleAccount(
-                            GoogleAccountItem(
-                                id = user.id,
-                                email = user.email,
-                                displayName = user.name,
-                                photoUrl = user.avatarUrl,
-                                idToken = user.token,
-                                authProvider = user.authProvider
-                            )
-                        )
-                        discoveredAccounts = NativeGoogleAuthHelper.discoverAccounts(context, prefs)
-                    }
                     showToast("Welcome ${user.name}!", "success")
                 }
             )
@@ -423,6 +396,7 @@ fun LokifyApp(
 
             Scaffold(
                 containerColor = colors.bgMain,
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 topBar = {
                     MobileTopHeader(
                         currentLocality = currentLocality,
@@ -766,7 +740,7 @@ fun LokifyApp(
                             showLogoutConfirm = false
                             currentUser = null
                             prefs.saveUser(null)
-                            NativeGoogleAuthHelper.signOut(context)
+                            scope.launch { NativeGoogleAuthHelper.signOut(context) }
                             showToast("Signed out successfully.", "info")
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -845,6 +819,13 @@ fun LokifyApp(
         // Welcome Splash Overlay
         if (showSplash) {
             WelcomeSplashScreen(onFinish = onFinishSplash)
+        }
+
+        if (currentUser == null) {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }

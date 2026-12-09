@@ -271,7 +271,7 @@ fun IssueDetailSheet(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x660F172A))))
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, colors.bgMain.copy(alpha = 0.55f))))
                     )
                     Row(
                         modifier = Modifier

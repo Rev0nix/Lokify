@@ -9,66 +9,42 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -78,14 +54,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.rev0nix.civictrack.R
-import com.rev0nix.civictrack.model.GoogleAccountItem
 import com.rev0nix.civictrack.model.LocationUiState
-import com.rev0nix.civictrack.model.buildAvatarUrl
-import com.rev0nix.civictrack.model.formatDisplayNameFromEmail
 import com.rev0nix.civictrack.model.getStatusStyle
-import com.rev0nix.civictrack.model.stableAccountHashId
 import com.rev0nix.civictrack.theme.LokifyTheme
 
 @Composable
@@ -94,15 +65,15 @@ fun LokifyLogo(
     cornerRadius: Dp = 14.dp,
     modifier: Modifier = Modifier
 ) {
+    val colors = LokifyTheme.colors
     Image(
         painter = painterResource(R.drawable.lokify_logo),
         contentDescription = "Lokify Logo",
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
-            .shadow(4.dp, RoundedCornerShape(cornerRadius), ambientColor = Color(0xFF0284C7))
             .clip(RoundedCornerShape(cornerRadius))
-            .border(1.dp, Color(0x447DD3FC), RoundedCornerShape(cornerRadius))
+            .border(1.dp, colors.border, RoundedCornerShape(cornerRadius))
     )
 }
 
@@ -226,7 +197,7 @@ fun MobileTopHeader(
     Surface(
         color = colors.cardBg,
         tonalElevation = 0.dp,
-        shadowElevation = 1.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
@@ -362,7 +333,7 @@ fun MobileTopHeader(
                     }
                 }
             }
-            HorizontalDivider(color = colors.border)
+            HorizontalDivider(color = colors.divider)
         }
     }
 }
@@ -376,11 +347,11 @@ fun LokifyBottomNav(
     val colors = LokifyTheme.colors
     Surface(
         color = colors.cardBg,
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
-            HorizontalDivider(color = colors.border)
+            HorizontalDivider(color = colors.divider)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -409,13 +380,8 @@ fun LokifyBottomNav(
                     modifier = Modifier
                         .offset(y = (-8).dp)
                         .size(50.dp)
-                        .shadow(8.dp, CircleShape, ambientColor = colors.primary)
                         .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(
-                                listOf(colors.secondary, colors.primary)
-                            )
-                        )
+                        .background(colors.primary)
                         .border(2.dp, colors.bgMain, CircleShape)
                         .clickable { onOpenReport() },
                     contentAlignment = Alignment.Center
@@ -491,439 +457,5 @@ private fun NavTabItem(
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = tint
         )
-    }
-}
-
-private val AVATAR_PALETTE = listOf(
-    Color(0xFF0077B6),
-    Color(0xFF20B486),
-    Color(0xFF0284C7),
-    Color(0xFF0EA5E9),
-    Color(0xFFEAB64B)
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun GoogleAccountChooserBottomSheet(
-    accounts: List<GoogleAccountItem>,
-    onDismiss: () -> Unit,
-    onSelectAccount: (GoogleAccountItem) -> Unit,
-    onOpenDevicePicker: () -> Unit
-) {
-    val colors = LokifyTheme.colors
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var selectedEmail by remember { mutableStateOf<String?>(null) }
-    var isAddingAnother by remember { mutableStateOf(false) }
-    var customEmail by remember { mutableStateOf("") }
-    var customError by remember { mutableStateOf("") }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = colors.cardBg,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = colors.bgMain,
-                        border = BorderStroke(1.dp, colors.border),
-                        modifier = Modifier.size(30.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            GoogleGLogo(Modifier.size(16.dp))
-                        }
-                    }
-                    Text(
-                        text = "Sign in with Google",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.primaryText
-                    )
-                }
-
-                Surface(
-                    shape = CircleShape,
-                    color = colors.bgSecondary,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .clickable { onDismiss() }
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = colors.secondaryText,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = colors.border)
-            Spacer(Modifier.height(14.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                LokifyLogo(size = 38.dp, cornerRadius = 11.dp)
-                Column {
-                    Text(
-                        text = "Choose an account",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = colors.primaryText
-                    )
-                    Text(
-                        text = "to continue to Lokify",
-                        fontSize = 12.sp,
-                        color = colors.secondaryText
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 310.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                itemsIndexed(accounts, key = { _, item -> item.email }) { idx, acc ->
-                    val isSelected = selectedEmail == acc.email
-                    val hasRealPhoto = acc.photoUrl.isNotBlank() && !acc.photoUrl.contains("ui-avatars.com")
-                    val initials = acc.displayName.split(" ")
-                        .filter { it.isNotBlank() }
-                        .take(2)
-                        .joinToString("") { it.first().uppercase() }
-                        .ifBlank { acc.email.take(1).uppercase() }
-
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (isSelected) colors.lightLavender else colors.cardBg,
-                        border = BorderStroke(
-                            1.dp,
-                            if (isSelected) colors.primary else colors.border
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable {
-                                selectedEmail = acc.email
-                                onSelectAccount(acc)
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                if (hasRealPhoto) {
-                                    AsyncImage(
-                                        model = acc.photoUrl,
-                                        contentDescription = acc.displayName,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(CircleShape)
-                                            .border(1.dp, colors.border, CircleShape)
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(CircleShape)
-                                            .background(AVATAR_PALETTE[idx % AVATAR_PALETTE.size]),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = initials,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 14.sp
-                                        )
-                                    }
-                                }
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = acc.displayName,
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = colors.primaryText,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = acc.email,
-                                        fontSize = 12.sp,
-                                        color = colors.secondaryText,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-
-                            if (isSelected) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clip(CircleShape)
-                                        .background(colors.primary),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                            } else {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = colors.lightLavender
-                                ) {
-                                    Text(
-                                        text = "Continue",
-                                        color = colors.primary,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = colors.bgMain,
-                        border = BorderStroke(1.dp, colors.border),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onOpenDevicePicker() }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(colors.lightLavender),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    Icons.Default.Smartphone,
-                                    contentDescription = null,
-                                    tint = colors.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = if (accounts.isNotEmpty()) {
-                                        "Choose another Google account on device"
-                                    } else {
-                                        "Select Google account from device"
-                                    },
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colors.primaryText
-                                )
-                                Text(
-                                    text = "Opens Android system Google account selector",
-                                    fontSize = 11.sp,
-                                    color = colors.secondaryText
-                                )
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    if (!isAddingAnother) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = colors.cardBg,
-                            border = BorderStroke(1.dp, colors.border),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .clickable { isAddingAnother = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(CircleShape)
-                                        .background(colors.bgSecondary),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.Default.Add,
-                                        contentDescription = null,
-                                        tint = colors.secondaryText,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = "Use another account",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = colors.primaryText
-                                    )
-                                    Text(
-                                        text = "Enter a Gmail or Google Workspace address",
-                                        fontSize = 11.sp,
-                                        color = colors.secondaryText
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = colors.bgMain,
-                            border = BorderStroke(1.dp, colors.border),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Text(
-                                    text = "Add Google Account",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = colors.primaryText
-                                )
-                                OutlinedTextField(
-                                    value = customEmail,
-                                    onValueChange = {
-                                        customEmail = it
-                                        customError = ""
-                                    },
-                                    placeholder = { Text("name@gmail.com", fontSize = 12.sp, color = colors.secondaryText) },
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedBorderColor = colors.primary,
-                                        unfocusedBorderColor = colors.border,
-                                        focusedContainerColor = colors.cardBg,
-                                        unfocusedContainerColor = colors.cardBg,
-                                        focusedTextColor = colors.primaryText,
-                                        unfocusedTextColor = colors.primaryText
-                                    ),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                if (customError.isNotBlank()) {
-                                    Text(
-                                        text = customError,
-                                        fontSize = 11.sp,
-                                        color = colors.errorText,
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End
-                                ) {
-                                    TextButton(onClick = {
-                                        isAddingAnother = false
-                                        customEmail = ""
-                                        customError = ""
-                                    }) {
-                                        Text("Cancel", color = colors.secondaryText, fontSize = 12.sp)
-                                    }
-                                    Spacer(Modifier.width(8.dp))
-                                    Button(
-                                        onClick = {
-                                            val clean = customEmail.trim().lowercase()
-                                            if (!clean.contains("@") || !clean.contains(".")) {
-                                                customError = "Please enter a valid Google email address."
-                                            } else {
-                                                val name = formatDisplayNameFromEmail(clean)
-                                                onSelectAccount(
-                                                    GoogleAccountItem(
-                                                        id = stableAccountHashId(clean),
-                                                        email = clean,
-                                                        displayName = name,
-                                                        photoUrl = buildAvatarUrl(name),
-                                                        authProvider = "google-one-tap"
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
-                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
-                                    ) {
-                                        Text("Continue", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = colors.border)
-            Spacer(Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.Shield,
-                    contentDescription = null,
-                    tint = colors.success,
-                    modifier = Modifier.size(13.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "Google shares your name, email, and avatar with Lokify.",
-                    fontSize = 11.sp,
-                    color = colors.secondaryText
-                )
-            }
-        }
     }
 }

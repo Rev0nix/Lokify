@@ -20,9 +20,9 @@ import {
   sendSupabasePasswordReset,
 } from '../lib/supabase';
 
+const ADMIN_EMAIL = 'officer@lokify.in';
 const OFFICERS = {
-  'officer@lokify.in': 'wardofficer2025',
-  'admin@lokify.in': 'lokifyadmin',
+  'officer@lokify.in': 'lokify1623',
 };
 
 /**
@@ -58,17 +58,21 @@ export default function AuthScreen({ onSuccess, onNotify }) {
     try {
       const lower = identifier.toLowerCase();
 
-      // 1. Check built-in BBMP Ward Officer credentials
-      if (OFFICERS[lower] && OFFICERS[lower] === password) {
-        onSuccess({
-          id: stableAccountHashId(lower),
-          name: lower.startsWith('admin') ? 'BBMP Chief Admin' : 'Ward Officer',
-          email: lower,
-          username: lower.split('@')[0],
-          role: 'admin',
-          provider: 'officer',
-          avatar: buildAvatarUrl('Ward Officer'),
-        });
+      // 1. Only officer@lokify.in with its exact password can sign in as admin
+      if (lower === ADMIN_EMAIL) {
+        if (OFFICERS[lower] === password) {
+          onSuccess({
+            id: stableAccountHashId(lower),
+            name: 'Ward Officer',
+            email: lower,
+            username: 'officer',
+            role: 'admin',
+            provider: 'officer',
+            avatar: buildAvatarUrl('Ward Officer'),
+          });
+        } else {
+          setErrorMsg('Invalid password for officer@lokify.in.');
+        }
         return;
       }
 
@@ -100,7 +104,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
             name: displayName,
             email: lower,
             username: lower.split('@')[0],
-            role: lower.endsWith('@lokify.in') ? 'admin' : 'citizen',
+            role: 'citizen',
             provider: 'supabase',
             avatar: buildAvatarUrl(displayName),
           });
@@ -130,6 +134,10 @@ export default function AuthScreen({ onSuccess, onNotify }) {
 
     if (!cleanUser || !cleanEmail.includes('@') || password.length < 6) {
       setErrorMsg('Provide a username, valid email, and a password of at least 6 characters.');
+      return;
+    }
+    if (cleanEmail === ADMIN_EMAIL || cleanUser.toLowerCase() === ADMIN_EMAIL) {
+      setErrorMsg('This account is reserved.');
       return;
     }
     if (password !== confirmPassword) {
@@ -235,7 +243,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
       name: normalized.name,
       email: normalized.email,
       username: normalized.email.split('@')[0],
-      role: normalized.email.endsWith('@lokify.in') ? 'admin' : 'citizen',
+      role: 'citizen',
       provider: 'google',
       avatar: normalized.avatar,
     });
@@ -399,7 +407,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               </button>
               <p className="text-[11px] text-center text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1 pt-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0077B6]" />
-                <span>BBMP Officers can sign in with @lokify.in credentials</span>
+                <span>BBMP Officers can sign in with officer@lokify.in</span>
               </p>
             </div>
           </form>
