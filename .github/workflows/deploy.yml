@@ -153,6 +153,15 @@ jobs:
             echo "::error::Keystore opened successfully, but LOKIFY_KEY_ALIAS was not found in the keystore. Check LOKIFY_KEY_ALIAS (case-sensitive)."
             exit 1
           fi
+          TMP_JAR_DIR=$(mktemp -d "$RUNNER_TEMP/ks-check-XXXXXX")
+          printf 'x' > "$TMP_JAR_DIR/probe.txt"
+          jar cf "$TMP_JAR_DIR/probe.jar" -C "$TMP_JAR_DIR" probe.txt
+          if ! jarsigner -keystore "$KEYSTORE_PATH" -storepass "$LOKIFY_KEYSTORE_PASSWORD" -keypass "$LOKIFY_KEY_PASSWORD" "$TMP_JAR_DIR/probe.jar" "$LOKIFY_KEY_ALIAS" >/dev/null 2>&1; then
+            rm -rf "$TMP_JAR_DIR" "$KEYSTORE_PATH"
+            echo "::error::LOKIFY_KEY_PASSWORD failed verification against LOKIFY_KEY_ALIAS in the keystore."
+            exit 1
+          fi
+          rm -rf "$TMP_JAR_DIR"
           echo "LOKIFY_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Setup Gradle
@@ -168,9 +177,30 @@ jobs:
           LOKIFY_KEY_ALIAS: ${{ secrets.LOKIFY_KEY_ALIAS }}
           LOKIFY_KEY_PASSWORD: ${{ secrets.LOKIFY_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           cd android
           chmod +x gradlew
-          ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace
+          GRADLE_LOG="$RUNNER_TEMP/gradle-build.log"
+          if ! ./gradlew testDebugUnitTest assembleRelease --no-daemon --stacktrace >"$GRADLE_LOG" 2>&1; then
+            cat "$GRADLE_LOG"
+            python3 - "$GRADLE_LOG" <<'PYEOF'
+          import os, re, sys
+          log_text = open(sys.argv[1], encoding="utf8", errors="replace").read()
+          for k in ("LOKIFY_KEYSTORE_PASSWORD", "LOKIFY_KEY_ALIAS", "LOKIFY_KEY_PASSWORD", "SUPABASE_ANON_KEY", "GOOGLE_MAPS_API_KEY"):
+              v = os.environ.get(k, "")
+              if v:
+                  log_text = log_text.replace(v, "***")
+          lines = [l.strip() for l in log_text.splitlines() if l.strip()]
+          failed_tasks = [l for l in lines if l.startswith("> Task ")][-3:]
+          m = re.search(r"\* What went wrong:(.*?)(?:\* Try:|\Z)", log_text, re.S)
+          detail = " | ".join(x.strip() for x in m.group(1).strip().splitlines() if x.strip())[:400] if m else " | ".join(lines[-8:])[:400]
+          print(f"::error::Gradle release build failed ({' ; '.join(failed_tasks)}): {detail}")
+          PYEOF
+            rm -f "$GRADLE_LOG"
+            exit 1
+          fi
+          cat "$GRADLE_LOG"
+          rm -f "$GRADLE_LOG"
           cd ..
           mv -f android/app/build/outputs/apk/release/app-release.apk android/app/build/outputs/apk/release/Lokify.apk
 
