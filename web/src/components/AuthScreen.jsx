@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, ArrowLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { LokifyLogo, GoogleGLogo, GoogleAccountModal } from './CommonUI';
+import { LokifyLogo, GoogleGLogo } from './CommonUI';
 import {
   buildAvatarUrl,
   formatDisplayNameFromEmail,
   stableAccountHashId,
 } from '../lib/civic';
 import {
-  getCachedGoogleAccounts,
-  saveCachedGoogleAccount,
   findLocalAccount,
   registerLocalAccount,
   verifyLocalAccount,
@@ -19,6 +17,14 @@ import {
   signUpSupabaseEmailPassword,
   sendSupabasePasswordReset,
 } from '../lib/supabase';
+import {
+  getFirebaseAuthErrorInfo,
+  isFirebaseConfigured,
+  sendFirebasePasswordReset,
+  signInWithFirebaseEmail,
+  signInWithFirebaseGoogle,
+  signUpWithFirebaseEmail,
+} from '../lib/firebase';
 
 const ADMIN_EMAIL = 'officer@lokify.in';
 const OFFICERS = {
@@ -37,12 +43,11 @@ export default function AuthScreen({ onSuccess, onNotify }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [googlePickerOpen, setGooglePickerOpen] = useState(false);
-  const [cachedGoogleAccounts, setCachedGoogleAccounts] = useState(() =>
-    getCachedGoogleAccounts(),
-  );
+
+  const anyLoading = isLoading || isGoogleLoading;
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -76,7 +81,19 @@ export default function AuthScreen({ onSuccess, onNotify }) {
         return;
       }
 
-      // 2. Check browser-registered accounts (SHA-256 verified)
+      // 2. Try Firebase Authentication for email/password accounts when configured
+      let firebaseError = null;
+      if (identifier.includes('@') && isFirebaseConfigured) {
+        try {
+          const fbUser = await signInWithFirebaseEmail(lower, password);
+          onSuccess(fbUser);
+          return;
+        } catch (fbErr) {
+          firebaseError = fbErr;
+        }
+      }
+
+      // 3. Fallback to legacy browser-registered accounts (SHA-256 verified)
       const localCheck = await verifyLocalAccount(identifier, password);
       if (localCheck.ok) {
         const acc = localCheck.account;
@@ -92,7 +109,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
         return;
       }
 
-      // 3. Try Supabase Auth if identifier looks like an email
+      // 4. Fallback to Supabase Auth if identifier looks like an email
       if (identifier.includes('@')) {
         try {
           const authData = await signInSupabaseEmailPassword(lower, password);
@@ -110,11 +127,20 @@ export default function AuthScreen({ onSuccess, onNotify }) {
           });
           return;
         } catch (supaErr) {
-          setErrorMsg(
-            supaErr.message || 'Invalid credentials. Please check your username or password.',
-          );
+          if (firebaseError) {
+            setErrorMsg(getFirebaseAuthErrorInfo(firebaseError).message);
+          } else {
+            setErrorMsg(
+              supaErr.message || 'Invalid credentials. Please check your username or password.',
+            );
+          }
           return;
         }
+      }
+
+      if (firebaseError) {
+        setErrorMsg(getFirebaseAuthErrorInfo(firebaseError).message);
+        return;
       }
 
       setErrorMsg('Account not found or wrong password.');
@@ -147,13 +173,29 @@ export default function AuthScreen({ onSuccess, onNotify }) {
 
     setIsLoading(true);
     try {
+      if (isFirebaseConfigured) {
+        try {
+          const fbUser = await signUpWithFirebaseEmail({
+            email: cleanEmail,
+            password,
+            fullName: cleanName,
+          });
+          onNotify?.('Account created! Welcome to Lokify.', 'success');
+          onSuccess(fbUser);
+          return;
+        } catch (fbErr) {
+          setErrorMsg(getFirebaseAuthErrorInfo(fbErr).message);
+          return;
+        }
+      }
+
       const existing = findLocalAccount(cleanEmail) || findLocalAccount(cleanUser);
       if (existing) {
         setErrorMsg('An account with this username or email already exists.');
         return;
       }
 
-      // Attempt Supabase sign-up (non-fatal fallback to browser credential registry)
+      // Fallback Supabase sign-up when Firebase Web SDK env vars are absent
       try {
         await signUpSupabaseEmailPassword({
           email: cleanEmail,
@@ -200,7 +242,16 @@ export default function AuthScreen({ onSuccess, onNotify }) {
     setIsLoading(true);
     try {
       let sentRemote = false;
-      if (identifier.includes('@')) {
+      if (identifier.includes('@') && isFirebaseConfigured) {
+        try {
+          await sendFirebasePasswordReset(identifier);
+          sentRemote = true;
+        } catch {
+          // fallback below
+        }
+      }
+
+      if (!sentRemote && identifier.includes('@')) {
         try {
           await sendSupabasePasswordReset(identifier);
           sentRemote = true;
@@ -221,7 +272,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
         setSuccessMsg(`Password reset instructions sent to ${identifier}.`);
       } else {
         setErrorMsg(
-          'Enter a new password (min 6 chars) to reset a local browser account, or use a registered email.',
+          'Enter a registered email for Firebase reset, or a new password (min 6 chars) for a local browser account.',
         );
       }
     } finally {
@@ -229,24 +280,41 @@ export default function AuthScreen({ onSuccess, onNotify }) {
     }
   };
 
-  const completeGoogleSignIn = (account) => {
-    const normalized = {
-      name: account.name || formatDisplayNameFromEmail(account.email),
-      email: account.email.trim().toLowerCase(),
-      avatar: account.avatar || buildAvatarUrl(account.name || account.email),
-    };
-    const updatedList = saveCachedGoogleAccount(normalized);
-    setCachedGoogleAccounts(updatedList);
-    setGooglePickerOpen(false);
-    onSuccess({
-      id: stableAccountHashId(normalized.email),
-      name: normalized.name,
-      email: normalized.email,
-      username: normalized.email.split('@')[0],
-      role: 'citizen',
-      provider: 'google',
-      avatar: normalized.avatar,
-    });
+  const handleGoogleSignIn = async () => {
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    if (!isFirebaseConfigured) {
+      setErrorMsg(
+        'Firebase Web Auth is not configured yet. Add VITE_FIREBASE_API_KEY and VITE_FIREBASE_APP_ID to your environment.',
+      );
+      return;
+    }
+
+    setIsGoogleLoading(true);
+    try {
+      const result = await signInWithFirebaseGoogle();
+      if (result.redirected) {
+        onNotify?.('Redirecting to Google Sign-In...', 'info');
+        return;
+      }
+      if (result.user) {
+        if (result.user.email === ADMIN_EMAIL) {
+          setErrorMsg('Please sign in with the officer credentials form for officer@lokify.in.');
+          return;
+        }
+        onSuccess(result.user);
+      }
+    } catch (err) {
+      const info = getFirebaseAuthErrorInfo(err);
+      if (info.cancelled) {
+        onNotify?.(info.message, 'info');
+      } else {
+        setErrorMsg(info.message);
+      }
+    } finally {
+      setIsGoogleLoading(false);
+    }
   };
 
   const enterGuestCitizenMode = () => {
@@ -360,7 +428,7 @@ export default function AuthScreen({ onSuccess, onNotify }) {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={anyLoading}
               className="w-full py-3.5 rounded-full bg-[#0077B6] hover:bg-[#005F92] disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-sky-900/15 transition-all active:scale-[0.99]"
             >
               {isLoading ? 'Signing in...' : 'Sign in'}
@@ -386,14 +454,15 @@ export default function AuthScreen({ onSuccess, onNotify }) {
               <div className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
             </div>
 
-            {/* High-contrast black Google Sign-In pill matching mobile app */}
+            {/* Real Firebase Auth Google Sign-In matching mobile app */}
             <button
               type="button"
-              onClick={() => setGooglePickerOpen(true)}
-              className="w-full py-3.5 rounded-full bg-slate-950 hover:bg-slate-900 dark:bg-black dark:hover:bg-slate-900 border border-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-3 shadow-sm transition-all active:scale-[0.99]"
+              disabled={anyLoading}
+              onClick={handleGoogleSignIn}
+              className="w-full py-3.5 rounded-full bg-slate-950 hover:bg-slate-900 dark:bg-black dark:hover:bg-slate-900 disabled:opacity-60 border border-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-3 shadow-sm transition-all active:scale-[0.99]"
             >
               <GoogleGLogo size={18} />
-              <span>Sign in with Google</span>
+              <span>{isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
             </button>
 
             {/* Quick Citizen Browser Entry + Officer hint */}
@@ -492,14 +561,6 @@ export default function AuthScreen({ onSuccess, onNotify }) {
           </form>
         )}
       </div>
-
-      <GoogleAccountModal
-        isOpen={googlePickerOpen}
-        accounts={cachedGoogleAccounts}
-        onSelectAccount={completeGoogleSignIn}
-        onAddCustomAccount={completeGoogleSignIn}
-        onClose={() => setGooglePickerOpen(false)}
-      />
     </div>
   );
 }

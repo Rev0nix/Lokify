@@ -6,6 +6,7 @@
   "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.9/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
+    "Enabled Firebase Authentication (Google Sign-In, Email/Password, and password reset) in the Lokify web app.",
     "Externalized Android release signing credentials via GitHub Actions secrets and untracked local properties.",
     "Added CI release guard to prevent overwriting existing GitHub Releases or moving existing tags.",
     "Updated project documentation and preserved all v2.1.8 civic reporting, Firebase Google Sign-In, and dark UI features."

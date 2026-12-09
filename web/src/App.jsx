@@ -39,6 +39,13 @@ import {
 } from './lib/supabase';
 import { acquireBrowserLocation, reverseGeocode } from './lib/location';
 import { formatIssueId, getCategoryName } from './lib/civic';
+import {
+  consumeFirebaseRedirectResult,
+  isFirebaseConfigured,
+  signOutFirebase,
+  subscribeToFirebaseAuth,
+  updateFirebaseDisplayName,
+} from './lib/firebase';
 
 function escapeCsvCell(value) {
   const str = String(value ?? '').replace(/"/g, '""');
@@ -192,13 +199,64 @@ export default function App() {
     if (currentUser) refreshLocation();
   }, [currentUser, refreshLocation]);
 
+  useEffect(() => {
+    if (!isFirebaseConfigured) return undefined;
+
+    let active = true;
+    consumeFirebaseRedirectResult()
+      .then((redirectUser) => {
+        if (!active || !redirectUser) return;
+        if (String(redirectUser.email || '').toLowerCase() === 'officer@lokify.in') {
+          showToast('Please sign in via the officer form for officer@lokify.in.', 'warning');
+          signOutFirebase();
+          return;
+        }
+        saveStoredUser(redirectUser);
+        setCurrentUser(redirectUser);
+        showToast(`Signed in as ${redirectUser.name}`, 'success');
+      })
+      .catch((err) => {
+        if (active && err?.message) {
+          showToast(err.message, 'error');
+        }
+      });
+
+    const unsubscribe = subscribeToFirebaseAuth((fbUser) => {
+      if (!active) return;
+      if (fbUser) {
+        if (String(fbUser.email || '').toLowerCase() === 'officer@lokify.in') {
+          return;
+        }
+        setCurrentUser((prev) => {
+          if (prev?.provider === 'officer') return prev;
+          saveStoredUser(fbUser);
+          return fbUser;
+        });
+      } else {
+        setCurrentUser((prev) => {
+          if (prev?.isFirebaseSession) {
+            saveStoredUser(null);
+            return null;
+          }
+          return prev;
+        });
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [showToast]);
+
   const handleAuthSuccess = (user) => {
     saveStoredUser(user);
     setCurrentUser(user);
     showToast(`Signed in as ${user.name}`, 'success');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOutFirebase();
     saveStoredUser(null);
     setCurrentUser(null);
     setActiveTab('feed');
@@ -489,6 +547,9 @@ export default function App() {
                 darkMode={darkMode}
                 onSetDarkMode={setDarkMode}
                 onUpdateProfile={(updated) => {
+                  if (updated?.isFirebaseSession) {
+                    updateFirebaseDisplayName(updated.name);
+                  }
                   setCurrentUser(updated);
                   saveStoredUser(updated);
                   showToast('Display name updated.', 'success');
