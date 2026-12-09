@@ -71,8 +71,8 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
-            * **Firebase Auth + Credential Manager:** Native Google account chooser bottom sheet integrated with Firebase Authentication while preserving Supabase civic issues and storage.
-            * **Black Dark UI & Branding:** Applied `#101010` dark theme tokens across the app, updated package ID to `com.rev0nix.Lokify`, and restricted admin sign-in to `officer@lokify.in`.
+            * **Ocean Blue Welcome Splash:** Restored the `#031930` Ocean Blue Vidhana Soudha welcome screen.
+            * **Firebase Auth + Black Dark UI:** Preserves Credential Manager Google Sign-In, `#101010` dark mode, `com.rev0nix.Lokify` package ID, and `officer@lokify.in` admin restriction.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

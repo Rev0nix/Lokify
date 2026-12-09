@@ -103,10 +103,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.AppTheme_NoActionBar)
         super.onCreate(savedInstanceState)
+        val splashBarColor = AndroidColor.parseColor("#031930")
         val darkBarColor = AndroidColor.parseColor("#101010")
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(darkBarColor),
-            navigationBarStyle = SystemBarStyle.dark(darkBarColor)
+            statusBarStyle = SystemBarStyle.dark(splashBarColor),
+            navigationBarStyle = SystemBarStyle.dark(splashBarColor)
         )
         setContent {
             val prefs = remember { SessionPrefs(this) }
@@ -115,15 +116,15 @@ class MainActivity : ComponentActivity() {
 
             SideEffect {
                 this@MainActivity.enableEdgeToEdge(
-                    statusBarStyle = if (showSplash || isDarkMode) {
-                        SystemBarStyle.dark(darkBarColor)
-                    } else {
-                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    statusBarStyle = when {
+                        showSplash -> SystemBarStyle.dark(splashBarColor)
+                        isDarkMode -> SystemBarStyle.dark(darkBarColor)
+                        else -> SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     },
-                    navigationBarStyle = if (showSplash || isDarkMode) {
-                        SystemBarStyle.dark(darkBarColor)
-                    } else {
-                        SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
+                    navigationBarStyle = when {
+                        showSplash -> SystemBarStyle.dark(splashBarColor)
+                        isDarkMode -> SystemBarStyle.dark(darkBarColor)
+                        else -> SystemBarStyle.light(AndroidColor.WHITE, AndroidColor.WHITE)
                     }
                 )
             }

@@ -1,14 +1,13 @@
 {
-  "version": "2.1.6",
-  "versionCode": 20106,
-  "releaseName": "Lokify v2.1.6 – Firebase Google Sign-In & Black Dark UI",
+  "version": "2.1.7",
+  "versionCode": 20107,
+  "releaseName": "Lokify v2.1.7 – Ocean Blue Welcome & Firebase Auth",
   "releaseDate": "2026-12-10",
-  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.6/Lokify.apk",
+  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.1.7/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Firebase Authentication + Android Credential Manager Google Sign-In (native account chooser bottom sheet).",
-    "Updated package ID to com.rev0nix.Lokify and applied #101010 black dark theme across all screens while preserving the Profile layout.",
-    "Restricted ward officer admin access exclusively to officer@lokify.in and preserved Supabase civic issues and storage."
+    "Restored the Ocean Blue (#031930) Vidhana Soudha welcome splash screen.",
+    "Preserved Firebase Auth + Credential Manager Google Sign-In, #101010 black dark UI, com.rev0nix.Lokify package ID, and officer@lokify.in admin restriction."
   ],
   "forceUpdate": false
 }
