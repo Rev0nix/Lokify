@@ -90,11 +90,53 @@ jobs:
             exit 1
           fi
           KEYSTORE_PATH="$RUNNER_TEMP/lokify-release.keystore"
-          printf '%s' "$LOKIFY_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
-          chmod 600 "$KEYSTORE_PATH"
+          python3 - "$KEYSTORE_PATH" <<'PYEOF'
+          import base64
+          import binascii
+          import os
+          import re
+          import sys
+
+          out_path = sys.argv[1]
+          raw = os.environ.get("LOKIFY_KEYSTORE_BASE64", "")
+          cleaned = "".join(raw.split())
+          if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+              cleaned = cleaned[1:-1]
+          cleaned = cleaned.replace("-", "+").replace("_", "/")
+
+          if not cleaned:
+              print("::error::LOKIFY_KEYSTORE_BASE64 is empty after trimming whitespace.")
+              sys.exit(1)
+
+          if re.search(r"[^A-Za-z0-9+/=]", cleaned):
+              print(
+                  f"::error::LOKIFY_KEYSTORE_BASE64 contains invalid non-Base64 characters "
+                  f"(length: {len(cleaned)} chars; expected 3660 chars for lokify.keystore). "
+                  "Generate cleanly with: base64 -w 0 android/app/lokify.keystore"
+              )
+              sys.exit(1)
+
+          if "=" not in cleaned and (len(cleaned) % 4) in (2, 3):
+              cleaned += "=" * (4 - (len(cleaned) % 4))
+
+          try:
+              decoded = base64.b64decode(cleaned, validate=True)
+          except (binascii.Error, ValueError):
+              print(
+                  f"::error::LOKIFY_KEYSTORE_BASE64 is truncated or malformed Base64 "
+                  f"(length: {len(cleaned)} chars, mod 4 = {len(cleaned) % 4}; expected 3660 chars for lokify.keystore). "
+                  "Make sure the entire single-line Base64 output was copied without truncation."
+              )
+              sys.exit(1)
+
+          with open(out_path, "wb") as f:
+              f.write(decoded)
+          os.chmod(out_path, 0o600)
+          print(f"Decoded release keystore ({len(decoded)} bytes).")
+          PYEOF
           if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$LOKIFY_KEYSTORE_PASSWORD" -alias "$LOKIFY_KEY_ALIAS" >/dev/null 2>&1; then
             rm -f "$KEYSTORE_PATH"
-            echo "::error::Decoded keystore failed verification. Check LOKIFY_KEYSTORE_BASE64, LOKIFY_KEYSTORE_PASSWORD, and LOKIFY_KEY_ALIAS."
+            echo "::error::Decoded keystore failed keytool verification. Check LOKIFY_KEYSTORE_BASE64, LOKIFY_KEYSTORE_PASSWORD, and LOKIFY_KEY_ALIAS."
             exit 1
           fi
           echo "LOKIFY_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
