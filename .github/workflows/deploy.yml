@@ -129,14 +129,28 @@ jobs:
               )
               sys.exit(1)
 
+          if len(decoded) < 100 or not (decoded.startswith(b"\xfe\xed\xfe\xed") or decoded.startswith(b"\x30\x82")):
+              print(
+                  f"::error::LOKIFY_KEYSTORE_BASE64 did not decode to a valid Java keystore "
+                  f"(decoded {len(decoded)} bytes; expected 2744 bytes for android/app/lokify.keystore). "
+                  "Paste the Base64 output of `base64 -w 0 android/app/lokify.keystore`, not a password or file path."
+              )
+              sys.exit(1)
+
           with open(out_path, "wb") as f:
               f.write(decoded)
           os.chmod(out_path, 0o600)
           print(f"Decoded release keystore ({len(decoded)} bytes).")
           PYEOF
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$LOKIFY_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            DECODED_BYTES=$(wc -c < "$KEYSTORE_PATH" | tr -d '[:space:]')
+            rm -f "$KEYSTORE_PATH"
+            echo "::error::Decoded keystore (${DECODED_BYTES} bytes) could not be opened. Check LOKIFY_KEYSTORE_PASSWORD (and verify LOKIFY_KEYSTORE_BASE64 matches android/app/lokify.keystore, 2744 bytes)."
+            exit 1
+          fi
           if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass "$LOKIFY_KEYSTORE_PASSWORD" -alias "$LOKIFY_KEY_ALIAS" >/dev/null 2>&1; then
             rm -f "$KEYSTORE_PATH"
-            echo "::error::Decoded keystore failed keytool verification. Check LOKIFY_KEYSTORE_BASE64, LOKIFY_KEYSTORE_PASSWORD, and LOKIFY_KEY_ALIAS."
+            echo "::error::Keystore opened successfully, but LOKIFY_KEY_ALIAS was not found in the keystore. Check LOKIFY_KEY_ALIAS (case-sensitive)."
             exit 1
           fi
           echo "LOKIFY_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
