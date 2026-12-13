@@ -1,14 +1,14 @@
 {
-  "version": "2.2.0",
-  "versionCode": 20200,
-  "releaseName": "Lokify v2.2.0 – Streamlined Feed, Ocean Blue & Black Dark UI",
-  "releaseDate": "2026-12-10",
-  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.2.0/Lokify.apk",
+  "version": "2.2.1",
+  "versionCode": 20201,
+  "releaseName": "Lokify v2.2.1 – Scrollable Feed & Profile Headers",
+  "releaseDate": "2026-12-13",
+  "downloadUrl": "https://github.com/Rev0nix/Lokify/releases/download/v2.2.1/Lokify.apk",
   "minRequiredVersion": "1.0.0",
   "changelog": [
-    "Streamlined the Community Feed on both Android and Web by removing the Total/Open/Active/Fixed stat cards and List/Map toggle (dedicated Live Map tab remains).",
-    "Restored Sea/Ocean Blue (#0077B6 / #0EA5E9 / #38BDF8) primary and accent colors across Android while preserving the pure black dark theme.",
-    "Applied pure black (#000000) and neutral charcoal surfaces across all Web dark mode screens, modals, and navigation bars."
+    "Made the Settings & Profile header scroll naturally with page content on the Android Profile screen.",
+    "Made the Community Feed header and filter bar scroll naturally with report cards on the Android Feed screen.",
+    "Includes all v2.2.0 streamlined feed, Ocean Blue accent, and pure black dark theme improvements."
   ],
   "forceUpdate": false
 }

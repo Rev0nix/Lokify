@@ -229,9 +229,9 @@ jobs:
             Signed native Android Kotlin & Jetpack Compose release of **Lokify**, the municipal grievance reporting and spatial tracking application.
 
             ### What's New
+            * **Scrollable Feed & Profile Headers:** The "Community Feed" and "Settings & Profile" headers now scroll smoothly with page content for more vertical reading room.
             * **Streamlined Community Feed:** Removed the Total/Open/Active/Fixed summary tiles and List/Map toggle from the Feed screen on both Android and Web (use the dedicated Map tab for spatial browsing).
-            * **Ocean Blue App Theme:** Sea/Ocean Blue (`#0077B6` / `#0EA5E9` / `#38BDF8`) primary, accent, map pin, and avatar colors paired with the pure black dark theme across Android and Web.
-            * **Consistent Cross-Platform Experience:** Firebase Auth (Google Sign-In & Email/Password), live Supabase civic issue sync, and hardened Android release signing.
+            * **Ocean Blue App Theme & Black Dark UI:** Sea/Ocean Blue (`#0077B6` / `#0EA5E9` / `#38BDF8`) primary and accent colors paired with the pure black dark theme across Android and Web.
           files: |
             android/app/build/outputs/apk/release/Lokify.apk
         env:

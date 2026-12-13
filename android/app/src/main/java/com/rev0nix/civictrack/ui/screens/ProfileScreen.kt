@@ -119,6 +119,7 @@ fun ProfileScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(colors.bgMain)
+            .verticalScroll(rememberScrollState())
     ) {
         Surface(color = colors.cardBg, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
@@ -134,8 +135,7 @@ fun ProfileScreen(
 
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {

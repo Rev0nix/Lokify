@@ -105,15 +105,19 @@ fun FeedScreen(
         }
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.bgMain)
+            .background(colors.bgMain),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Surface(
-            color = colors.cardBg,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        item(key = "feed_header") {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Surface(
+                    color = colors.cardBg,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
             Column(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -350,84 +354,84 @@ fun FeedScreen(
                     )
                 }
             }
+                }
+                HorizontalDivider(color = colors.border)
+            }
         }
-        HorizontalDivider(color = colors.border)
 
         if (filteredIssues.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = colors.cardBg,
-                    border = BorderStroke(1.dp, colors.border),
-                    shadowElevation = 2.dp,
-                    modifier = Modifier.fillMaxWidth()
+            item(key = "empty_state") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        modifier = Modifier.padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = colors.cardBg,
+                        border = BorderStroke(1.dp, colors.border),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(RoundedCornerShape(15.dp))
-                                .background(colors.lightLavender),
-                            contentAlignment = Alignment.Center
+                        Column(
+                            modifier = Modifier.padding(28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text("No reports found", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "No issues match the selected category or status filter in this locality.",
-                            fontSize = 12.sp,
-                            color = colors.secondaryText,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(18.dp))
-                        Button(
-                            onClick = {
-                                activeCategory = "all"
-                                activeStatus = "All"
-                                searchQuery = ""
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colors.lightLavender,
-                                contentColor = colors.primary
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                        ) {
-                            Text("Reset Filters", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Box(
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(RoundedCornerShape(15.dp))
+                                    .background(colors.lightLavender),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = colors.primary, modifier = Modifier.size(22.dp))
+                            }
+                            Spacer(Modifier.height(14.dp))
+                            Text("No reports found", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = colors.primaryText)
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = "No issues match the selected category or status filter in this locality.",
+                                fontSize = 12.sp,
+                                color = colors.secondaryText,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(18.dp))
+                            Button(
+                                onClick = {
+                                    activeCategory = "all"
+                                    activeStatus = "All"
+                                    searchQuery = ""
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.lightLavender,
+                                    contentColor = colors.primary
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                            ) {
+                                Text("Reset Filters", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                items(filteredIssues, key = { it.id }) { issue ->
-                    val isUpvoted = upvotedIds.contains(issue.id)
-                    val imageSrc = issue.photoUrl ?: getCategoryIllustrationUrl(issue.categoryId)
+            items(filteredIssues, key = { it.id }) { issue ->
+                val isUpvoted = upvotedIds.contains(issue.id)
+                val imageSrc = issue.photoUrl ?: getCategoryIllustrationUrl(issue.categoryId)
 
-                    Surface(
-                        shape = RoundedCornerShape(22.dp),
-                        color = colors.cardBg,
-                        border = BorderStroke(1.dp, colors.border),
-                        shadowElevation = 1.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(22.dp))
-                            .clickable { onSelectIssue(issue) }
-                    ) {
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = colors.cardBg,
+                    border = BorderStroke(1.dp, colors.border),
+                    shadowElevation = 1.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .clickable { onSelectIssue(issue) }
+                ) {
                         Column {
                             Box(
                                 modifier = Modifier
@@ -635,7 +639,6 @@ fun FeedScreen(
                                 }
                             }
                         }
-                    }
                 }
             }
         }
